@@ -50,6 +50,7 @@ En ouvrant directement `index.html`, les boutons « Télécharger le CV » ouvre
 
 ## Animations
 
+- **Ouverture** : à la première visite (une fois par onglet), le nom s'écrit lettre par lettre, un trait et le titre apparaissent, puis le voile se lève sur l'accueil. Un clic, une touche ou la molette la passent ; elle est absente si « réduire les animations » est actif ou si la page a mis plus de 1,5 s à charger.
 - **Fond** : trame de points et réseau animé (nœuds, paquets qui circulent, « pings » sur les serveurs, liens vers le curseur), qui glisse en parallaxe au défilement.
 - **Défilement** : fluide à la molette sur ordinateur ; liens du menu animés, indicateur qui glisse sous la section active.
 - **Labs** : la bande des 7 labs défile seule en boucle (pause au survol, boutons, glisser).

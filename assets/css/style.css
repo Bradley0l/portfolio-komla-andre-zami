@@ -291,6 +291,44 @@ html.is-leaving body { opacity: 0; transform: translateY(6px); transition: opaci
 [data-intro="portrait"] { animation: wipe 1.3s var(--ease-out) 150ms both; }
 [data-intro="term"] { animation-delay: 650ms; }
 
+/* Animation d'ouverture : le nom lettre par lettre, un trait, le titre, puis le voile se lève.
+   Une fois par visite, sur la page d'accueil (décision dans le <head>, animation dans main.js).
+   Pendant le voile, la séquence du hero attend : elle démarre quand il se lève. */
+html.intro-pending::after {
+  content: ""; position: fixed; inset: 0; z-index: 1000;
+  background: var(--bg) var(--bg-dots) repeat;
+}
+html.intro-pending, html.intro-playing { overflow: hidden; }
+html.intro-pending [data-intro], html.intro-playing [data-intro] { animation-play-state: paused; }
+.intro {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px;
+  background: var(--bg) var(--bg-dots) repeat; text-align: center;
+  transition: transform .75s cubic-bezier(.7, 0, .2, 1);
+}
+.intro.is-leaving { transform: translateY(-100%); } /* il capte les clics jusqu'au bout : un clic pour passer n'ouvre pas un lien du dessous */
+.intro-inner { transition: opacity .35s ease, transform .5s var(--ease-out); }
+.intro.is-leaving .intro-inner { opacity: 0; transform: translateY(-24px); }
+.intro-name {
+  margin: 0; font: 700 clamp(36px, 7.5vw, 104px)/1.05 var(--font-head);
+  letter-spacing: -0.035em; color: var(--text-strong);
+}
+.intro-word { white-space: nowrap; }
+.intro-name span span { display: inline-block; opacity: 0; }
+.intro.is-on .intro-name span span { animation: intro-letter .55s var(--ease-out) calc(var(--i) * 35ms) both; }
+.intro-line {
+  display: block; width: min(360px, 56vw); height: 2px; margin: 26px auto 20px;
+  background: var(--accent); transform: scaleX(0);
+}
+.intro.is-on .intro-line { animation: intro-line .6s var(--ease-out) .5s both; }
+.intro-title {
+  margin: 0; font: 500 clamp(12px, 1.4vw, 15px)/1.5 var(--font-mono);
+  letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); opacity: 0;
+}
+.intro.is-on .intro-title { animation: intro-rise .6s var(--ease-out) .7s both; }
+@keyframes intro-letter { from { opacity: 0; transform: translateY(.35em); } to { opacity: 1; transform: none; } }
+@keyframes intro-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes intro-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
 /* ---------- Stats ---------- */
 .stats {
   list-style: none; margin: 0; padding: 0;

@@ -20,15 +20,78 @@
     copyFail: 'Copying is not available in this browser. Address: ',
     shotDialog: 'Enlarged screenshot', shotClose: 'Close the screenshot',
     pause: 'Pause', play: 'Play',
-    pdfDialog: 'Certificate', pdfClose: 'Close the certificate'
+    pdfDialog: 'Certificate', pdfClose: 'Close the certificate',
+    introTitle: 'Cybersecurity engineering student'
   } : {
     openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu',
     copy: 'Copier', copied: 'Copié', copyOk: 'Adresse e-mail copiée dans le presse-papiers.',
     copyFail: 'Copie impossible depuis ce navigateur. Adresse : ',
     shotDialog: 'Capture agrandie', shotClose: 'Fermer la capture',
     pause: 'Pause', play: 'Lecture',
-    pdfDialog: 'Certificat', pdfClose: 'Fermer le certificat'
+    pdfDialog: 'Certificat', pdfClose: 'Fermer le certificat',
+    introTitle: 'Élève ingénieur en cybersécurité'
   };
+
+  // ---------- Animation d'ouverture : le nom, puis le titre (une fois par visite) ----------
+  // Le <head> des pages d'accueil pose la classe intro-pending (voile) avant le premier affichage.
+  // Les animations du haut de page (terminal, compteurs, apparitions) attendent la fin du voile
+  // via afterIntro(), sinon elles se joueraient dessous sans être vues.
+  var introQueue = [];
+  var afterIntro = function (fn) { if (introQueue) introQueue.push(fn); else fn(); };
+  var introEnd = function () {
+    var q = introQueue;
+    introQueue = null;
+    if (q) q.forEach(function (fn) { fn(); });
+  };
+  // Une visite qui commence par une page de lab ne rejoue pas l'animation en arrivant sur l'accueil
+  try { sessionStorage.setItem('intro-vue', '1'); } catch (e) {}
+
+  (function openingIntro() {
+    // Pas d'animation si la page a déjà mis plus de 1,5 s à charger : on ne fait pas attendre davantage
+    var late = window.performance && performance.now() > 1500;
+    if (!root.classList.contains('intro-pending') || reduce || late) {
+      root.classList.remove('intro-pending');
+      return introEnd();
+    }
+    var box = document.createElement('div');
+    box.className = 'intro';
+    box.setAttribute('aria-hidden', 'true');
+    var n = 0;
+    var words = 'Komla André ZAMI'.split(' ').map(function (w) {
+      return '<span class="intro-word">' + w.split('').map(function (c) {
+        return '<span style="--i:' + (n++) + '">' + c + '</span>';
+      }).join('') + '</span>';
+    });
+    box.innerHTML = '<div class="intro-inner"><p class="intro-name">' + words.join(' ') + '</p>' +
+      '<span class="intro-line"></span><p class="intro-title">' + T.introTitle + '</p></div>';
+    document.body.appendChild(box);
+    root.classList.add('intro-playing');
+    root.classList.remove('intro-pending');
+
+    var events = ['pointerdown', 'keydown', 'wheel'];
+    var left = false, timer = null, started = false;
+    var leave = function () {
+      if (left) return;
+      left = true;
+      clearTimeout(timer);
+      events.forEach(function (t) { window.removeEventListener(t, leave); });
+      box.classList.add('is-leaving');
+      root.classList.remove('intro-playing'); // la séquence du hero démarre pendant que le voile se lève
+      introEnd();
+      setTimeout(function () { box.remove(); }, 900);
+    };
+    // Un clic, une touche ou la molette passent l'animation
+    events.forEach(function (t) { window.addEventListener(t, leave, { passive: true }); });
+    var start = function () {
+      if (started || left) return;
+      started = true;
+      box.classList.add('is-on');
+      timer = setTimeout(leave, 1700);
+    };
+    // On attend la police des titres (600 ms au plus) pour que le nom ne change pas de forme en route
+    if (document.fonts && document.fonts.load) document.fonts.load('700 1em "Space Grotesk"').then(start, start);
+    setTimeout(start, 600);
+  })();
 
   // ---------- Fond : réseau animé (nœuds, liens, paquets, alertes) ----------
   // Dessiné dans un canvas fixe derrière le contenu. Couleurs lues dans les variables CSS.
@@ -322,7 +385,7 @@
       to.disconnect();
       setTimeout(type, Math.max(1300 - (Date.now() - started), 250));
     }, { threshold: 0.6 });
-    to.observe(term);
+    afterIntro(function () { started = Date.now(); to.observe(term); });
   }
 
   // ---------- Apparition au défilement (avec décalage entre éléments voisins) ----------
@@ -346,7 +409,7 @@
         el.addEventListener('transitionend', done);
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    each(reveals, function (el) { ro.observe(el); });
+    afterIntro(function () { each(reveals, function (el) { ro.observe(el); }); });
   } else {
     each(reveals, function (el) { el.classList.remove('reveal'); });
   }
@@ -374,7 +437,7 @@
         if (en.isIntersecting) { co.unobserve(en.target); countUp(en.target); }
       });
     }, { threshold: 0.6 });
-    each(counters, function (el) { co.observe(el); });
+    afterIntro(function () { each(counters, function (el) { co.observe(el); }); });
   }
 
   // ---------- Lab phare : séquence identité → collecte → détection → remédiation ----------
