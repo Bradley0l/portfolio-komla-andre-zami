@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261212b">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261212c">
   <link rel="alternate" hreflang="fr" href="index.html">
   <link rel="alternate" hreflang="en" href="en/index.html">
   <script type="application/ld+json">
@@ -49,7 +49,7 @@
       <li><a href="#competences">Compétences</a></li>
       <li><a href="#certifications">Certifications</a></li>
       <li><a href="#formation">Formation</a></li>
-      <li><a href="#sites">Sites</a></li>
+      <li><a href="#sites">Projets</a></li>
       <li><a class="nav-cta" href="#contact">Contact</a></li>
     </ul>
     <div class="lang-switch" data-active="fr" role="group" aria-label="Langue du site">
@@ -546,11 +546,11 @@
     </div>
   </section>
 
-  <!-- ============ SITES ET APPLICATIONS (hors parcours cybersécurité) ============ -->
+  <!-- ============ AUTRES PROJETS (hors parcours cybersécurité) ============ -->
   <section id="sites" class="section container" aria-labelledby="sites-title">
     <div class="section-head">
-      <h2 id="sites-title">Sites et applications</h2>
-      <p>Projets web menés en dehors de mon parcours cybersécurité. Les deux sont en ligne&nbsp;: essayez-les, ou parcourez leurs captures d'écran.</p>
+      <h2 id="sites-title">Autres projets</h2>
+      <p>Projets menés en dehors de mon parcours cybersécurité&nbsp;: deux sites en ligne, à essayer ou à parcourir en captures, et un objet connecté réalisé en équipe.</p>
     </div>
     <div class="sites">
       <article class="card site-card reveal">
@@ -614,6 +614,32 @@
           </div>
         </div>
       </article>
+
+      <article class="card site-card is-wide reveal">
+        <div class="site-visual" aria-hidden="true">
+          <span class="proto-photo"><img src="assets/img/sites/smart-trash-circuit.webp" alt="" width="828" height="990" loading="lazy" decoding="async"></span>
+          <span class="phone"><img src="assets/img/sites/smart-trash-app.webp" alt="" width="591" height="1226" loading="lazy" decoding="async"></span>
+        </div>
+        <div class="site-gallery">
+          <p class="gallery-title">Photos et captures</p>
+          <ul>
+            <li><figure><a class="shot-link" href="assets/img/sites/smart-trash-prototype.webp" aria-label="Agrandir : Smart Trash : le prototype, avec l'écran LCD et un capteur à ultrasons"><img src="assets/img/sites/smart-trash-prototype.webp" alt="Smart Trash : le prototype, avec l'écran LCD et un capteur à ultrasons" width="883" height="826" loading="lazy" decoding="async"></a><figcaption class="sr-only">Smart Trash : le prototype, avec l'écran LCD et un capteur à ultrasons</figcaption></figure></li>
+            <li><figure><a class="shot-link" href="assets/img/sites/smart-trash-circuit.webp" aria-label="Agrandir : Smart Trash : le circuit ESP32 sur plaque d'essai, niveau affiché à 66 %"><img src="assets/img/sites/smart-trash-circuit.webp" alt="Smart Trash : le circuit ESP32 sur plaque d'essai, niveau affiché à 66 %" width="828" height="990" loading="lazy" decoding="async"></a><figcaption class="sr-only">Smart Trash : le circuit ESP32 sur plaque d'essai, niveau affiché à 66 %</figcaption></figure></li>
+            <li><figure><a class="shot-link" href="assets/img/sites/smart-trash-alerte.webp" aria-label="Agrandir : Smart Trash : alerte « poubelle pleine » dans l'application"><img src="assets/img/sites/smart-trash-alerte.webp" alt="Smart Trash : alerte « poubelle pleine » dans l'application" width="591" height="1226" loading="lazy" decoding="async"></a><figcaption class="sr-only">Smart Trash : alerte « poubelle pleine » dans l'application</figcaption></figure></li>
+            <li><figure><a class="shot-link" href="assets/img/sites/smart-trash-modele-3d.webp" aria-label="Agrandir : Smart Trash : le modèle 3D sous SolidWorks"><img src="assets/img/sites/smart-trash-modele-3d.webp" alt="Smart Trash : le modèle 3D sous SolidWorks" width="556" height="449" loading="lazy" decoding="async"></a><figcaption class="sr-only">Smart Trash : le modèle 3D sous SolidWorks</figcaption></figure></li>
+            <li><figure><a class="shot-link" href="assets/img/sites/smart-trash-simulation.webp" aria-label="Agrandir : Smart Trash : la simulation du circuit sur Wokwi"><img src="assets/img/sites/smart-trash-simulation.webp" alt="Smart Trash : la simulation du circuit sur Wokwi" width="1006" height="574" loading="lazy" decoding="async"></a><figcaption class="sr-only">Smart Trash : la simulation du circuit sur Wokwi</figcaption></figure></li>
+          </ul>
+        </div>
+        <div class="site-body">
+          <p class="meta">Objet connecté, projet intégrateur du cycle préparatoire (2023-2024)</p>
+          <h3>Smart Trash, poubelle connectée</h3>
+          <ul class="bullets">
+            <li>Ouverture du couvercle sans contact (capteur à ultrasons et servomoteur) et mesure du niveau de remplissage, affiché sur un écran LCD.</li>
+            <li>Application mobile Blynk&nbsp;: jauge du niveau en temps réel, alerte «&nbsp;poubelle pleine&nbsp;» et bouton de compactage.</li>
+            <li>Démarche complète en équipe de huit à l'École Polytechnique d'Agadir&nbsp;: cahier des charges, analyse fonctionnelle, étude de marché par questionnaire, simulation sur Wokwi, prototype sur ESP32.</li>
+          </ul>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -670,6 +696,6 @@
   </div>
 </footer>
 
-<script src="assets/js/main.js?v=20261212b" defer></script>
+<script src="assets/js/main.js?v=20261212c" defer></script>
 </body>
 </html>

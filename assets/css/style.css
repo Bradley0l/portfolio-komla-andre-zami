@@ -586,6 +586,19 @@ a.cl-value:hover svg { color: var(--accent); transform: translate(2px, -2px); }
 .site-gallery .shot-link { display: block; border-radius: var(--radius-sm); }
 .site-gallery img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top center; }
 .site-body .card-foot { gap: 22px; }
+/* Carte large (Smart Trash) : visuel à gauche, texte puis galerie à droite. Le visuel ne
+   contient que des éléments en position absolue : sa hauteur suit celle de la colonne de droite. */
+.site-card.is-wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+.site-card.is-wide .site-visual { grid-column: 1; grid-row: 1 / span 2; height: auto; min-height: 360px; border-bottom: 0; border-right: 1px solid var(--line); }
+.site-card.is-wide .site-body { grid-column: 2; grid-row: 1; flex: none; padding: 32px 32px 8px; }
+.site-card.is-wide .site-gallery { grid-column: 2; grid-row: 2; padding: 12px 32px 32px; }
+.proto-photo {
+  position: absolute; left: 28px; top: 28px; bottom: 0; width: 76%; overflow: hidden;
+  border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 10px 10px 0 0;
+  background: var(--panel); box-shadow: var(--shadow); transition: transform .6s var(--ease-out);
+}
+.proto-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.site-card:hover .proto-photo { transform: translateY(-6px); }
 
 /* ---------- Bande des labs qui défile seule ---------- */
 .lab-marquee {
@@ -931,6 +944,11 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .phone { right: 16px; top: 56px; }
   .site-body { padding: 20px 24px 24px; }
   .site-gallery { padding: 18px 24px 0; }
+  .site-card.is-wide { display: flex; }
+  .site-card.is-wide .site-visual { height: 240px; min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .site-card.is-wide .site-body { padding: 20px 24px 24px; }
+  .site-card.is-wide .site-gallery { padding: 18px 24px 0; }
+  .proto-photo { left: 20px; top: 20px; width: 80%; }
   .lab-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lab-facts > div { padding-bottom: 14px; }
   .shots { grid-template-columns: minmax(0, 1fr); }

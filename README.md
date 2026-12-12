@@ -6,7 +6,7 @@ Site statique (HTML / CSS / JS, sans framework ni build) : portfolio d'ingénieu
 
 ```
 portfolio-komla-andre-zami/
-├── index.html                 # page d'accueil (hero, labs, expérience, compétences, formation, sites et applications, contact)
+├── index.html                 # page d'accueil (hero, labs, expérience, compétences, certifications, formation, autres projets, contact)
 ├── labs/                      # une page par repo de lab (8) : identite-hybride, ad-iam-pam, entra-id-iam, zero-trust-azure, key-vault, devsecops, terraform-security, vpn-fortigate
 ├── en/                        # version anglaise : en/index.html et en/labs/*.html
 ├── assets/
@@ -14,7 +14,7 @@ portfolio-komla-andre-zami/
 │   ├── js/main.js             # menu mobile, terminal du hero, schéma animé, compteurs, frise, sommaire des labs, visionneuse, copie de l'e-mail
 │   ├── img/portrait.jpg|.webp # photo de profil
 │   ├── img/labs/<lab>/        # captures des labs (WebP)
-│   ├── img/sites/             # captures de DARKBOX et Wakil (WebP)
+│   ├── img/sites/             # captures de DARKBOX et Wakil, photos de Smart Trash (WebP)
 │   ├── img/og.jpg             # aperçu pour les partages (LinkedIn, WhatsApp)
 │   ├── img/certs/             # aperçus des certificats et badges (WebP)
 │   ├── certs/                 # les 10 PDF des 6 certifications retenues
