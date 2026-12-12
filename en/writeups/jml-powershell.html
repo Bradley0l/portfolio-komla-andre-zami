@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Joiner, Mover, Leaver: automating the account lifecycle without breaking the directory — Write-up by Komla André ZAMI</title>
+  <meta name="description" content="Synchronizing Active Directory with an HR export in PowerShell: a stable identifier, safe reruns, a clean move, a complete departure and a safeguard against a corrupted export.">
+  <meta name="author" content="Komla André ZAMI">
+  <meta property="og:title" content="Joiner, Mover, Leaver: automating the account lifecycle without breaking the directory — Komla André ZAMI">
+  <meta property="og:description" content="Synchronizing Active Directory with an HR export in PowerShell: a stable identifier, safe reruns, a clean move, a complete departure and a safeguard against a corrupted export.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235FD4C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E">
+  <script src="../../assets/js/boot.js?v=20261212f"></script>
+  <link rel="preload" href="../../assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/style.css?v=20261212f">
+  <link rel="alternate" hreflang="fr" href="../../writeups/jml-powershell.html">
+  <link rel="alternate" hreflang="en" href="jml-powershell.html">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="Main navigation">
+    <a class="brand" href="../../en/index.html" aria-label="Komla André ZAMI, home">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Komla André ZAMI</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a class="active" aria-current="true" href="../../en/index.html#labs">Labs</a></li>
+      <li><a href="../../en/index.html#experience">Experience</a></li>
+      <li><a href="../../en/index.html#competences">Skills</a></li>
+      <li><a href="../../en/index.html#certifications">Certifications</a></li>
+      <li><a href="../../en/index.html#formation">Education</a></li>
+      <li><a href="../../en/index.html#sites">Projects</a></li>
+      <li><a class="nav-cta" href="../../en/index.html#contact">Contact</a></li>
+    </ul>
+    <div class="lang-switch" data-active="en" role="group" aria-label="Site language">
+      <svg class="lang-globe" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      <span class="lang-track">
+        <span class="lang-thumb" aria-hidden="true"></span>
+        <a class="lang-opt" href="../../writeups/jml-powershell.html" hreflang="fr" lang="fr" aria-label="Version française">FR</a>
+        <span class="lang-opt" aria-current="true">EN</span>
+      </span>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open the menu">
+      <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </nav>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main id="main">
+  <section id="top" class="lab-hero container" aria-labelledby="lab-title">
+    <a class="back-link" href="../../en/index.html#writeups" data-intro="0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>All labs and write-ups</a>
+    <p class="meta" data-intro="1">Write-up, IAM and automation · Active Directory lab, 2026</p>
+    <h1 id="lab-title" data-intro="2">Joiner, Mover, Leaver: automating the account lifecycle without breaking the directory</h1>
+    <p class="lead" data-intro="3">An HR file drives the creation, move and deactivation of Active Directory accounts. The hard part is not writing the script but making it safe: a stable identifier, safe reruns, a clean move and a safeguard against a corrupted export.</p>
+    <div class="actions" data-intro="4">
+      <a class="btn btn-primary" href="../../en/labs/ad-iam-pam.html">See the full lab</a>
+      <a class="btn" href="https://github.com/Bradley0l/Lab_Complet" target="_blank" rel="noopener">Code on GitHub<svg class="i-ext" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg><span class="sr-only"> (new tab)</span></a>
+    </div>
+    <dl class="lab-facts" data-intro="5">
+      <div><dt>Source of truth</dt><dd>HR export (CSV), one employee ID per person</dd></div>
+      <div><dt>Tool</dt><dd>AtlasIAM PowerShell module</dd></div>
+      <div><dt>Volume</dt><dd>500 identities</dd></div>
+      <div><dt>Safety</dt><dd>Dry run, 10% safeguard</dd></div>
+    </dl>
+  </section>
+
+  <div class="lab-layout container">
+    <nav class="lab-toc" aria-label="Write-up contents">
+      <p class="lab-toc-title">Contents</p>
+      <ol>
+          <li><a href="#principe">How it works</a></li>
+          <li><a href="#identifiant">Stable identifier</a></li>
+          <li><a href="#idempotence">Idempotence</a></li>
+          <li><a href="#mutation">Move</a></li>
+          <li><a href="#depart">Departure</a></li>
+          <li><a href="#garde-fou">Safeguard</a></li>
+          <li><a href="#retenir">Takeaways</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="principe" aria-labelledby="principe-t">
+        <h2 id="principe-t">How it works</h2>
+        <p>In my Active Directory lab, an HR export in CSV format is the source of truth. The <code>Sync-AtlasFromSIRH</code> function of the <code>AtlasIAM</code> module compares it with the directory and classifies each row:</p>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Event</th><th scope="col">Condition</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Joiner</th><td>Employee ID not in the directory</td><td>Account created in the OU and group of its department</td></tr>
+          <tr><th scope="row">Mover</th><td>The department has changed</td><td>Removed from the old group, added to the new one, OU changed</td></tr>
+          <tr><th scope="row">Leaver</th><td>Status “Parti” (left)</td><td>Disabled, random password, removed from groups, moved to the disabled accounts OU</td></tr>
+        </tbody>
+      </table></div>
+        <p>Every action goes through <code>ShouldProcess</code>: run with <code>-WhatIf</code>, the synchronization announces what it would do without changing anything. That is always the first run.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/jml-sync.webp" aria-label="Enlarge the screenshot: After synchronization: the joiner is created, the mover has changed department, the leaver is disabled."><img src="../../assets/img/labs/ad-iam-pam/jml-sync.webp" alt="After synchronization: the joiner is created, the mover has changed department, the leaver is disabled." width="1600" height="430" loading="lazy" decoding="async"></a>
+          <figcaption>After synchronization: the joiner is created, the mover has changed department, the leaver is disabled.</figcaption>
+        </figure>
+      </section>
+
+      <section id="identifiant" aria-labelledby="identifiant-t">
+        <h2 id="identifiant-t">A stable identifier</h2>
+        <p>First provisioning of the 500 accounts: <strong>only 279 created</strong>. The logon name (initial and last name) was not unique, and namesakes overwrote each other. The fix: an <strong>employee ID</strong> as a stable identifier, stored in the <code>EmployeeID</code> attribute, as in an HR system. Identity is not based on the name.</p>
+        <p>Another trap: permissions failed with “identity could not be translated”, because the built-in groups were named in French on an English server. Their name changes with the language, their SID does not: the module always resolves them by SID.</p>
+      </section>
+
+      <section id="idempotence" aria-labelledby="idempotence-t">
+        <h2 id="idempotence-t">A script you can rerun</h2>
+        <p>A provisioning script runs every day on a new HR export. It must be safe to rerun with no side effects: on the second run, no account created, the 500 existing ones updated, no errors.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/idempotence.webp" aria-label="Enlarge the screenshot: Second run: 0 created, 500 updated, 0 errors."><img src="../../assets/img/labs/ad-iam-pam/idempotence.webp" alt="Second run: 0 created, 500 updated, 0 errors." width="486" height="230" loading="lazy" decoding="async"></a>
+          <figcaption>Second run: 0 created, 500 updated, 0 errors.</figcaption>
+        </figure>
+      </section>
+
+      <section id="mutation" aria-labelledby="mutation-t">
+        <h2 id="mutation-t">The move, the riskiest step</h2>
+        <p>This is the step most often handled badly, because it is silent: nobody complains about having too many rights. The rule: <strong>remove the old group before adding the new one</strong>, so access never piles up from one job to the next. Simplified excerpt from the module:</p>
+<pre><code># REMOVE the old group first
+Remove-ADGroupMember -Identity "GG-$($existant.Department)" -Members $existant -Confirm:$false
+# ADD the new one
+Add-ADGroupMember -Identity "GG-$($l.Service)" -Members $existant
+Set-ADUser -Identity $existant -Department $l.Service</code></pre>
+        <p>My hybrid identity lab shows the effect of this principle: when Emma moves from Sales to IT, adding her to <code>GG_IT</code> opens the Okta-protected application, with no action in Okta. The directory stays the source of truth.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/jml-mover.webp" aria-label="Enlarge the screenshot: Mover: Emma moves to IT, access follows automatically."><img src="../../assets/img/labs/identite-hybride/jml-mover.webp" alt="Mover: Emma moves to IT, access follows automatically." width="1600" height="772" loading="lazy" decoding="async"></a>
+          <figcaption>Mover: Emma moves to IT, access follows automatically.</figcaption>
+        </figure>
+      </section>
+
+      <section id="depart" aria-labelledby="depart-t">
+        <h2 id="depart-t">Departure, in four actions</h2>
+        <p>Disabling the account is not enough. The module chains four actions:</p>
+        <ol>
+          <li>disable the account (<code>Disable-ADAccount</code>);</li>
+          <li>replace the password with a random value, which invalidates open sessions;</li>
+          <li>remove it from every group except <code>Domain Users</code>;</li>
+          <li>move it to the disabled accounts OU.</li>
+        </ol>
+        <p>Disabling at the source propagates to federated systems: in the hybrid lab, Emma's account, disabled in AD, can no longer sign in anywhere.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/jml-leaver.webp" aria-label="Enlarge the screenshot: Leaver: account disabled, access revoked everywhere."><img src="../../assets/img/labs/identite-hybride/jml-leaver.webp" alt="Leaver: account disabled, access revoked everywhere." width="1600" height="587" loading="lazy" decoding="async"></a>
+          <figcaption>Leaver: account disabled, access revoked everywhere.</figcaption>
+        </figure>
+      </section>
+
+      <section id="garde-fou" aria-labelledby="garde-fou-t">
+        <h2 id="garde-fou-t">The safeguard</h2>
+        <p>A truncated or corrupted HR export could mark half the company as gone, and the script would disable hundreds of accounts in seconds. Before any action, the synchronization therefore compares the number of leavers with the number of accounts, and refuses to go on above <strong>10%</strong>:</p>
+<pre><code>$totalActuel = (Get-ADUser -Filter * -SearchBase $OUUtilisateurs).Count
+$aPartir = @($lignes | Where-Object Statut -eq 'Parti').Count
+if ($totalActuel -gt 0 -and ($aPartir / $totalActuel) -gt 0.10) {
+    throw ("GARDE-FOU : {0} departs sur {1} comptes ({2:P0}). " -f `
+           $aPartir, $totalActuel, ($aPartir/$totalActuel)) +
+          "Verifiez l'export SIRH avant de continuer."
+}</code></pre>
+        <p>Tested with a corrupted export marking <strong>299 leavers out of 498 accounts</strong> (60%): no account was disabled.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/garde-fou.webp" aria-label="Enlarge the screenshot: The safeguard blocks the synchronization: 299 leavers out of 498 accounts, the export must be checked."><img src="../../assets/img/labs/ad-iam-pam/garde-fou.webp" alt="The safeguard blocks the synchronization: 299 leavers out of 498 accounts, the export must be checked." width="1195" height="472" loading="lazy" decoding="async"></a>
+          <figcaption>The safeguard blocks the synchronization: 299 leavers out of 498 accounts, the export must be checked.</figcaption>
+        </figure>
+      </section>
+
+      <section id="retenir" aria-labelledby="retenir-t">
+        <h2 id="retenir-t">Key takeaways</h2>
+        <ul>
+          <li>Identity is based on a stable identifier, the employee ID, never on the name.</li>
+          <li>Always do a dry run first (<code>-WhatIf</code>), and write scripts that are safe to rerun.</li>
+          <li>Move: remove the old rights before adding the new ones.</li>
+          <li>Departure: disable, invalidate sessions, remove rights, isolate the account.</li>
+          <li>A safeguard that refuses to act on an abnormal export is what separates a safe tool from a dangerous script.</li>
+        </ul>
+      </section>
+
+      <nav class="lab-pager" aria-label="Other pages">
+        <a class="prev" href="kerberoasting.html"><span>Previous write-up</span><strong>Kerberoasting: detect, then fix</strong></a>
+        <a class="next" href="../../en/labs/ad-iam-pam.html"><span>Related lab</span><strong>Active Directory, IAM and PAM</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© <span id="year">2026</span> Komla André ZAMI</p>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script src="../../assets/js/main.js?v=20261212f" defer></script>
+</body>
+</html>

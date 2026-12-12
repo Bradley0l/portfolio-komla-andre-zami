@@ -1,0 +1,6 @@
+# Signaler une vulnérabilité sur ce site / Report a vulnerability on this site
+# RFC 9116 : https://www.rfc-editor.org/rfc/rfc9116
+
+Contact: mailto:zamiandre98@gmail.com
+Expires: 2027-11-30T23:00:00.000Z
+Preferred-Languages: fr, en

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Kerberoasting: detect it with Sentinel, then make it useless — Write-up by Komla André ZAMI</title>
+  <meta name="description" content="Simulating a Kerberoasting attack in a lab domain, detecting it in Microsoft Sentinel with a KQL rule that reads the raw XML of event 4769, cutting the noise, then fixing the cause in Active Directory.">
+  <meta name="author" content="Komla André ZAMI">
+  <meta property="og:title" content="Kerberoasting: detect it with Sentinel, then make it useless — Komla André ZAMI">
+  <meta property="og:description" content="Simulating a Kerberoasting attack in a lab domain, detecting it in Microsoft Sentinel with a KQL rule that reads the raw XML of event 4769, cutting the noise, then fixing the cause in Active Directory.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235FD4C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E">
+  <script src="../../assets/js/boot.js?v=20261212f"></script>
+  <link rel="preload" href="../../assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/style.css?v=20261212f">
+  <link rel="alternate" hreflang="fr" href="../../writeups/kerberoasting.html">
+  <link rel="alternate" hreflang="en" href="kerberoasting.html">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="Main navigation">
+    <a class="brand" href="../../en/index.html" aria-label="Komla André ZAMI, home">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Komla André ZAMI</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a class="active" aria-current="true" href="../../en/index.html#labs">Labs</a></li>
+      <li><a href="../../en/index.html#experience">Experience</a></li>
+      <li><a href="../../en/index.html#competences">Skills</a></li>
+      <li><a href="../../en/index.html#certifications">Certifications</a></li>
+      <li><a href="../../en/index.html#formation">Education</a></li>
+      <li><a href="../../en/index.html#sites">Projects</a></li>
+      <li><a class="nav-cta" href="../../en/index.html#contact">Contact</a></li>
+    </ul>
+    <div class="lang-switch" data-active="en" role="group" aria-label="Site language">
+      <svg class="lang-globe" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      <span class="lang-track">
+        <span class="lang-thumb" aria-hidden="true"></span>
+        <a class="lang-opt" href="../../writeups/kerberoasting.html" hreflang="fr" lang="fr" aria-label="Version française">FR</a>
+        <span class="lang-opt" aria-current="true">EN</span>
+      </span>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open the menu">
+      <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </nav>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main id="main">
+  <section id="top" class="lab-hero container" aria-labelledby="lab-title">
+    <a class="back-link" href="../../en/index.html#writeups" data-intro="0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>All labs and write-ups</a>
+    <p class="meta" data-intro="1">Write-up, detection and remediation · hybrid identity lab, 2026</p>
+    <h1 id="lab-title" data-intro="2">Kerberoasting: detect it with Sentinel, then make it useless</h1>
+    <p class="lead" data-intro="3">Any domain user can request a ticket encrypted with a service account password, then try to crack it offline. Here is how I simulated this attack in my lab, detected it in Microsoft Sentinel, then made it unusable.</p>
+    <div class="actions" data-intro="4">
+      <a class="btn btn-primary" href="../../en/labs/identite-hybride.html">See the full lab</a>
+      <a class="btn" href="https://github.com/Bradley0l/hybrid-identity-okta-azure" target="_blank" rel="noopener">Code on GitHub<svg class="i-ext" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg><span class="sr-only"> (new tab)</span></a>
+    </div>
+    <dl class="lab-facts" data-intro="5">
+      <div><dt>Technique</dt><dd>MITRE T1558.003</dd></div>
+      <div><dt>Signal</dt><dd>Event 4769, RC4 (0x17)</dd></div>
+      <div><dt>Detection</dt><dd>KQL rule, Microsoft Sentinel</dd></div>
+      <div><dt>Fix</dt><dd>AES only, long password</dd></div>
+    </dl>
+  </section>
+
+  <div class="lab-layout container">
+    <nav class="lab-toc" aria-label="Write-up contents">
+      <p class="lab-toc-title">Contents</p>
+      <ol>
+          <li><a href="#attaque">Attack</a></li>
+          <li><a href="#simulation">Simulation</a></li>
+          <li><a href="#regle">KQL rule</a></li>
+          <li><a href="#bruit">Noise</a></li>
+          <li><a href="#correction">Fix</a></li>
+          <li><a href="#retenir">Takeaways</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="attaque" aria-labelledby="attaque-t">
+        <h2 id="attaque-t">The attack</h2>
+        <p>In Active Directory, a service account with an <strong>SPN</strong> (Service Principal Name) can receive a service ticket (TGS) request from any authenticated user. Part of that ticket is encrypted with a key derived from the service account password.</p>
+        <p>The attacker therefore needs no privileges: they request the ticket, take it away, then try to crack the password offline, without touching the domain again. The risk is highest when the ticket is encrypted with <strong>RC4</strong> (type <code>0x17</code>) and the password is weak or never changes.</p>
+      </section>
+
+      <section id="simulation" aria-labelledby="simulation-t">
+        <h2 id="simulation-t">The simulation</h2>
+        <p>Two PowerShell scripts prepare and then play the attack in the lab domain:</p>
+        <ul>
+          <li><code>04-kerberoast-setup.ps1</code> creates the <code>svc-sql</code> account, gives it the SPN <code>MSSQLSvc/sql.andre.lab:1433</code> and forces RC4 encryption (<code>msDS-SupportedEncryptionTypes = 4</code>). Its demo password is not reproduced here.</li>
+          <li><code>05-kerberoast-simulate.ps1</code> plays the attacker: it clears the Kerberos cache and requests a ticket for that SPN.</li>
+        </ul>
+<pre><code>klist purge | Out-Null
+Add-Type -AssemblyName System.IdentityModel
+[void](New-Object System.IdentityModel.Tokens.KerberosRequestorSecurityToken `
+  -ArgumentList "MSSQLSvc/sql.andre.lab:1433")</code></pre>
+        <p>On the domain controller, this request produces event <strong>4769</strong>. The Azure Monitor Agent (AMA), installed through Azure Arc, sends it to the <code>SecurityEvent</code> table in Sentinel.</p>
+      </section>
+
+      <section id="regle" aria-labelledby="regle-t">
+        <h2 id="regle-t">The KQL rule</h2>
+        <p>On this workspace, the useful fields of event 4769 (encryption type, service name) are not parsed into columns. The rule therefore extracts them from the raw XML of the event, the <code>EventData</code> field, then keeps only RC4 tickets requested for a real service account:</p>
+<pre><code>SecurityEvent
+| where EventID == 4769
+| extend SvcName   = extract(@'&lt;Data Name="ServiceName"&gt;([^&lt;]+)&lt;/Data&gt;', 1, EventData)
+| extend EncType   = extract(@'&lt;Data Name="TicketEncryptionType"&gt;([^&lt;]+)&lt;/Data&gt;', 1, EventData)
+| extend Requestor = extract(@'&lt;Data Name="TargetUserName"&gt;([^&lt;]+)&lt;/Data&gt;', 1, EventData)
+| extend SrcIP     = extract(@'&lt;Data Name="IpAddress"&gt;([^&lt;]+)&lt;/Data&gt;', 1, EventData)
+| where EncType == "0x17"                                 // RC4
+| where SvcName !endswith "$" and SvcName != "krbtgt"     // excludes machine accounts and krbtgt
+| where Requestor !endswith "$"
+| summarize
+    RequestCount = count(),
+    TargetedSPNs = make_set(SvcName, 20),
+    DistinctSPNs = dcount(SvcName)
+    by Requestor, SrcIP, Computer, bin(TimeGenerated, 10m)</code></pre>
+        <p>The rule is scheduled in the Defender portal (Sentinel and Defender XDR combined), with <strong>High</strong> severity and the MITRE T1558.003 mapping. It maps the account, host and IP address to incident entities, so the attack graph links them automatically.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/kerberoasting-graphe.webp" aria-label="Enlarge the screenshot: Attack graph of the Kerberoasting incident: account, host and IP correlated."><img src="../../assets/img/labs/identite-hybride/kerberoasting-graphe.webp" alt="Attack graph of the Kerberoasting incident: account, host and IP correlated." width="1600" height="772" loading="lazy" decoding="async"></a>
+          <figcaption>Attack graph of the Kerberoasting incident: account, host and IP correlated.</figcaption>
+        </figure>
+      </section>
+
+      <section id="bruit" aria-labelledby="bruit-t">
+        <h2 id="bruit-t">Cutting the noise</h2>
+        <p>First try: <strong>five identical incidents</strong> for a single attack. The rule ran every 5 minutes but looked back over the last hour, so each run found the same events again and opened a new incident.</p>
+        <p>Fix: align the lookback window with the frequency (5 minutes and 5 minutes), so each event is evaluated only once. In production, I would rather use an NRT (near-real-time) rule or alert grouping.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/incidents.webp" aria-label="Enlarge the screenshot: Incidents generated automatically by the rules."><img src="../../assets/img/labs/identite-hybride/incidents.webp" alt="Incidents generated automatically by the rules." width="1600" height="780" loading="lazy" decoding="async"></a>
+          <figcaption>Incidents generated automatically by the rules.</figcaption>
+        </figure>
+      </section>
+
+      <section id="correction" aria-labelledby="correction-t">
+        <h2 id="correction-t">Fixing the cause</h2>
+        <p>An alert always comes after the fact. During hardening (<code>06-hardening.ps1</code>), the cause is fixed at the source:</p>
+        <ul>
+          <li><strong>RC4 removed</strong>: the account now accepts AES only (<code>msDS-SupportedEncryptionTypes = 24</code>).</li>
+          <li><strong>Random 30-character password</strong> on <code>svc-sql</code>: even with a ticket, offline cracking no longer succeeds.</li>
+        </ul>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/durcissement.webp" aria-label="Enlarge the screenshot: Hardening applied: account lockout (5) and AES encryption (24)."><img src="../../assets/img/labs/identite-hybride/durcissement.webp" alt="Hardening applied: account lockout (5) and AES encryption (24)." width="1600" height="295" loading="lazy" decoding="async"></a>
+          <figcaption>Hardening applied: account lockout (5) and AES encryption (24).</figcaption>
+        </figure>
+        <p>In production, I would use a <strong>group Managed Service Account (gMSA)</strong>: a 120-character password, rotated automatically. That is what I set up in my <a href="../../en/labs/ad-iam-pam.html">Active Directory lab</a>, whose final audit counts no Kerberoastable account.</p>
+      </section>
+
+      <section id="retenir" aria-labelledby="retenir-t">
+        <h2 id="retenir-t">Key takeaways</h2>
+        <ul>
+          <li>The useful signal is not the ticket request itself, which is very common, but an <strong>RC4</strong> ticket requested for a <strong>service account</strong>.</li>
+          <li>When a field is missing from the schema, it is often in the raw XML of the event: <code>extract()</code> is enough.</li>
+          <li>A noisy rule ends up ignored: its lookback window must match its frequency.</li>
+          <li>Detect, then fix at the source: the purple team approach closes the loop.</li>
+        </ul>
+      </section>
+
+      <nav class="lab-pager" aria-label="Other pages">
+        <a class="prev" href="../../en/labs/identite-hybride.html"><span>Related lab</span><strong>AD + Okta + Microsoft Sentinel</strong></a>
+        <a class="next" href="jml-powershell.html"><span>Next write-up</span><strong>Joiner, Mover, Leaver in PowerShell</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© <span id="year">2026</span> Komla André ZAMI</p>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script src="../../assets/js/main.js?v=20261212f" defer></script>
+</body>
+</html>

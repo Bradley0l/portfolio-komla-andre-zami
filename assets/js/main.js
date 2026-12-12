@@ -56,14 +56,15 @@
     var box = document.createElement('div');
     box.className = 'intro';
     box.setAttribute('aria-hidden', 'true');
-    var n = 0;
     var words = 'Komla André ZAMI'.split(' ').map(function (w) {
       return '<span class="intro-word">' + w.split('').map(function (c) {
-        return '<span style="--i:' + (n++) + '">' + c + '</span>';
+        return '<span>' + c + '</span>';
       }).join('') + '</span>';
     });
     box.innerHTML = '<div class="intro-inner"><p class="intro-name">' + words.join(' ') + '</p>' +
       '<span class="intro-line"></span><p class="intro-title">' + T.introTitle + '</p></div>';
+    // Rang de chaque lettre (décalage de l'animation), posé en CSSOM : la CSP bloque les attributs style
+    each(box.querySelectorAll('.intro-word > span'), function (s, i) { s.style.setProperty('--i', i); });
     document.body.appendChild(box);
     root.classList.add('intro-playing');
     root.classList.remove('intro-pending');

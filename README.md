@@ -6,21 +6,25 @@ Site statique (HTML / CSS / JS, sans framework ni build) : portfolio d'ingénieu
 
 ```
 portfolio-komla-andre-zami/
-├── index.html                 # page d'accueil (hero, labs, expérience, compétences, certifications, formation, autres projets, contact)
+├── index.html                 # page d'accueil (hero, labs et write-ups, expérience, compétences, certifications, formation, autres projets, contact)
 ├── labs/                      # une page par repo de lab (8) : identite-hybride, ad-iam-pam, entra-id-iam, zero-trust-azure, key-vault, devsecops, terraform-security, vpn-fortigate
-├── en/                        # version anglaise : en/index.html et en/labs/*.html
+├── writeups/                  # write-ups : kerberoasting, jml-powershell
+├── en/                        # version anglaise : en/index.html, en/labs/*.html et en/writeups/*.html
 ├── assets/
 │   ├── css/style.css          # thème (variables en haut du fichier)
+│   ├── fonts/                 # polices Space Grotesk, Inter, IBM Plex Mono (woff2, licences OFL)
+│   ├── js/boot.js             # chargé dans le <head> : classe js et voile de l'animation d'ouverture
 │   ├── js/main.js             # menu mobile, terminal du hero, schéma animé, compteurs, frise, sommaire des labs, visionneuse, copie de l'e-mail
 │   ├── img/portrait.jpg|.webp # photo de profil
 │   ├── img/labs/<lab>/        # captures des labs (WebP)
-│   ├── img/sites/             # captures de DARKBOX et Wakil, photos de Smart Trash (WebP)
+│   ├── img/sites/             # captures de Cockpit, Mailflow (données de démonstration), DARKBOX et Wakil, photos de Smart Trash (WebP)
 │   ├── img/og.jpg             # aperçu pour les partages (LinkedIn, WhatsApp)
 │   ├── img/certs/             # aperçus des certificats et badges (WebP)
 │   ├── certs/                 # les 10 PDF des 6 certifications retenues
 │   └── cv/                    # CV_ZAMI_Andre_PFE_Cybersecurite.pdf (FR) et CV_ZAMI_Andre_PFE_Cybersecurity_EN.pdf (EN)
 ├── 404.html                   # page d'erreur (GitHub Pages)
 ├── robots.txt, .nojekyll       # fichiers pour l'hébergement
+├── .well-known/security.txt   # contact pour signaler une vulnérabilité (RFC 9116)
 ├── .gitignore                 # exclut les notes internes du dépôt public
 ├── CLAUDE.md                  # contexte pour Claude Code (non publié)
 └── README.md
@@ -39,14 +43,14 @@ En ouvrant directement `index.html`, les boutons « Télécharger le CV » ouvre
 
 ## Mettre en ligne sur ton nom de domaine (GitHub Pages, hébergement gratuit)
 
-1. **Dépôt** : dans GitHub Desktop, crée un dépôt public (par exemple `portfolio`) à partir de ce dossier, puis Commit et Push. `CLAUDE.md` et `A-COMPLETER.md` restent en local grâce au `.gitignore`.
+1. **Dépôt** : déjà en place, dépôt privé `Bradley0l/portfolio-komla-andre-zami`. GitHub Pages ne publie un dépôt privé qu'avec GitHub Pro, gratuit avec le GitHub Student Developer Pack ; sinon, passer le dépôt en public (Settings › General › Change visibility). Dans les deux cas le site publié est public, seul le code peut rester privé. `CLAUDE.md` et `A-COMPLETER.md` restent en local grâce au `.gitignore`.
 2. **Activer Pages** : sur GitHub, Settings › Pages › Source : branche `main`, dossier `/ (root)`.
 3. **DNS chez ton registraire** (là où tu achètes le domaine) :
    - domaine nu (`exemple.com`) : quatre enregistrements **A** vers `185.199.108.153`, `185.199.109.153`, `185.199.110.153` et `185.199.111.153` ;
    - sous-domaine `www` : un enregistrement **CNAME** vers `bradley0l.github.io`.
 4. **Relier le domaine** : Settings › Pages › Custom domain, saisis ton domaine. GitHub ajoute un fichier `CNAME` au dépôt. Une fois le certificat émis (jusqu'à 24 h), coche **Enforce HTTPS**.
 5. **Sécuriser** (recommandé) : dans les paramètres de ton compte GitHub › Pages, vérifie le domaine avec l'enregistrement TXT proposé, pour que personne d'autre ne puisse l'utiliser.
-6. **Finaliser le référencement** : une fois le domaine connu, passer en adresses absolues l'image d'aperçu (`og:image`), les liens de langue (`hreflang`) et la balise `canonical`, ajouter `sitemap.xml` et sa ligne dans `robots.txt`.
+6. **Finaliser le référencement** : une fois le domaine connu, passer en adresses absolues l'image d'aperçu (`og:image`), les liens de langue (`hreflang`) et la balise `canonical`, ajouter `sitemap.xml` et sa ligne dans `robots.txt`, et la ligne `Canonical:` dans `.well-known/security.txt`.
 
 ## Animations
 
@@ -61,6 +65,13 @@ En ouvrant directement `index.html`, les boutons « Télécharger le CV » ouvre
 - **Reste du site** : compteurs, frise qui se remplit au défilement, barre de progression dans l'en-tête, apparition douce des cartes.
 
 Le HTML contient toujours l'état final : sans JavaScript, ou avec « réduire les animations » activé dans le système, tout s'affiche directement.
+
+## Sécurité du site
+
+- **CSP** : chaque page déclare une politique de sécurité du contenu (`<meta http-equiv="Content-Security-Policy">`) qui n'autorise que les ressources du site lui-même : aucun script ni style en ligne, aucun objet, aucun formulaire. Une ressource externe ajoutée plus tard (police, image, vidéo) sera bloquée tant qu'elle n'est pas ajoutée à la politique.
+- **Polices hébergées sur le site** (`assets/fonts/`) : aucune requête vers Google Fonts, donc aucune adresse IP de visiteur transmise à un tiers.
+- **security.txt** (`/.well-known/security.txt`) : indique où signaler une vulnérabilité. Renouveler la date `Expires` avant le 30 novembre 2027.
+- Limite : GitHub Pages ne permet pas d'ajouter des en-têtes HTTP. La protection contre l'intégration du site dans une autre page (`frame-ancestors`) n'est donc pas possible.
 
 ## Changer la couleur d'accent
 
