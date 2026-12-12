@@ -20,14 +20,14 @@
     copyFail: 'Copying is not available in this browser. Address: ',
     shotDialog: 'Enlarged screenshot', shotClose: 'Close the screenshot',
     pause: 'Pause', play: 'Play',
-    pdfDialog: 'Certificate', pdfDownload: 'Download', pdfNewTab: 'New tab', pdfClose: 'Close the certificate'
+    pdfDialog: 'Certificate', pdfClose: 'Close the certificate'
   } : {
     openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu',
     copy: 'Copier', copied: 'Copié', copyOk: 'Adresse e-mail copiée dans le presse-papiers.',
     copyFail: 'Copie impossible depuis ce navigateur. Adresse : ',
     shotDialog: 'Capture agrandie', shotClose: 'Fermer la capture',
     pause: 'Pause', play: 'Lecture',
-    pdfDialog: 'Certificat', pdfDownload: 'Télécharger', pdfNewTab: 'Nouvel onglet', pdfClose: 'Fermer le certificat'
+    pdfDialog: 'Certificat', pdfClose: 'Fermer le certificat'
   };
 
   // ---------- Fond : réseau animé (nœuds, liens, paquets, alertes) ----------
@@ -689,8 +689,6 @@
     pdlg.setAttribute('aria-label', T.pdfDialog);
     pdlg.innerHTML =
       '<div class="pdf-bar"><p class="pdf-title"></p>' +
-      '<a class="btn btn-sm pdf-dl" download>' + T.pdfDownload + '</a>' +
-      '<a class="btn btn-sm pdf-tab" target="_blank" rel="noopener">' + T.pdfNewTab + '</a>' +
       '<button class="pdf-close" type="button" aria-label="' + T.pdfClose + '">' +
       '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
       '<iframe title=""></iframe>';
@@ -703,9 +701,8 @@
         var href = a.getAttribute('href'), title = a.getAttribute('data-title') || '';
         pdlg.querySelector('.pdf-title').innerHTML = title;
         frameEl.setAttribute('title', pdlg.querySelector('.pdf-title').textContent);
-        frameEl.src = href + '#view=FitH';
-        pdlg.querySelector('.pdf-dl').href = href;
-        pdlg.querySelector('.pdf-tab').href = href;
+        // toolbar=0 masque la barre du lecteur PDF (téléchargement, impression) dans Chrome et Edge
+        frameEl.src = href + '#toolbar=0&view=FitH';
         pdfOpener = a.getAttribute('aria-hidden') === 'true' ? a.closest('.cert-card').querySelector('.cert-open:not([aria-hidden])') : a;
         pdlg.showModal();
       });

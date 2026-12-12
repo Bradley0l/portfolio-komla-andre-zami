@@ -18,7 +18,7 @@ portfolio-komla-andre-zami/
 │   ├── img/og.jpg             # aperçu pour les partages (LinkedIn, WhatsApp)
 │   ├── img/certs/             # aperçus des certificats et badges (WebP)
 │   ├── certs/                 # les 10 PDF des 6 certifications retenues
-│   └── cv/CV_ZAMI_Andre_PFE_Cybersecurite.pdf
+│   └── cv/                    # CV_ZAMI_Andre_PFE_Cybersecurite.pdf (FR) et CV_ZAMI_Andre_PFE_Cybersecurity_EN.pdf (EN)
 ├── 404.html                   # page d'erreur (GitHub Pages)
 ├── robots.txt, .nojekyll       # fichiers pour l'hébergement
 ├── .gitignore                 # exclut les notes internes du dépôt public
@@ -35,7 +35,7 @@ python -m http.server 8000
 # puis http://localhost:8000
 ```
 
-En ouvrant directement `index.html`, les boutons « Télécharger » des certificats ouvrent le PDF au lieu de l'enregistrer : les navigateurs ignorent le téléchargement pour les fichiers locaux. Avec le petit serveur, et une fois le site en ligne, le téléchargement fonctionne.
+En ouvrant directement `index.html`, les boutons « Télécharger le CV » ouvrent le PDF au lieu de l'enregistrer : les navigateurs ignorent le téléchargement pour les fichiers locaux. Avec le petit serveur, et une fois le site en ligne, le téléchargement fonctionne.
 
 ## Mettre en ligne sur ton nom de domaine (GitHub Pages, hébergement gratuit)
 

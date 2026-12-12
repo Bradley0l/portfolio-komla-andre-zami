@@ -674,12 +674,6 @@ a.cl-value:hover svg { color: var(--accent); transform: translate(2px, -2px); }
 .cm-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cm-open:hover { border-color: var(--accent); transform: translateX(3px); }
 .cm-date { color: var(--muted); font: 12px/1.4 var(--font-mono); white-space: nowrap; }
-.cm-dl {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 38px;
-  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-raised); color: var(--text-2);
-  transition: border-color .2s, color .2s, transform .2s var(--ease-out);
-}
-.cm-dl:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
 
 /* Visionneuse PDF (ordinateur ; sur mobile le PDF s'ouvre dans un nouvel onglet) */
 html:has(.pdf-viewer[open]) { overflow: hidden; }
