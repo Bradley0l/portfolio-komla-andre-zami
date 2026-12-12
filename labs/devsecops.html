@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pipeline DevSecOps avec GitHub Actions — Lab de Komla André ZAMI</title>
+  <meta name="description" content="Pipeline CI GitHub Actions qui fait échouer le build en cas de secret, de faille Python ou de CVE (Gitleaks, Bandit, Semgrep, Trivy), puis correction jusqu'au vert.">
+  <meta name="author" content="Komla André ZAMI">
+  <meta property="og:title" content="Pipeline DevSecOps avec GitHub Actions — Komla André ZAMI">
+  <meta property="og:description" content="Pipeline CI GitHub Actions qui fait échouer le build en cas de secret, de faille Python ou de CVE (Gitleaks, Bandit, Semgrep, Trivy), puis correction jusqu'au vert.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235FD4C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="alternate" hreflang="fr" href="devsecops.html">
+  <link rel="alternate" hreflang="en" href="../en/labs/devsecops.html">
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="Navigation principale">
+    <a class="brand" href="../index.html" aria-label="Komla André ZAMI, accueil">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Komla André ZAMI</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a class="active" aria-current="true" href="../index.html#labs">Labs</a></li>
+      <li><a href="../index.html#experience">Expérience</a></li>
+      <li><a href="../index.html#competences">Compétences</a></li>
+      <li><a href="../index.html#certifications">Certifications</a></li>
+      <li><a href="../index.html#formation">Formation</a></li>
+      <li><a href="../index.html#sites">Sites</a></li>
+      <li><a class="nav-cta" href="../index.html#contact">Contact</a></li>
+    </ul>
+    <div class="lang-switch" data-active="fr" role="group" aria-label="Langue du site">
+      <svg class="lang-globe" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      <span class="lang-track">
+        <span class="lang-thumb" aria-hidden="true"></span>
+        <span class="lang-opt" aria-current="true">FR</span>
+        <a class="lang-opt" href="../en/labs/devsecops.html" hreflang="en" lang="en" aria-label="English version">EN</a>
+      </span>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Ouvrir le menu">
+      <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </nav>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main id="main">
+  <section id="top" class="lab-hero container" aria-labelledby="lab-title">
+    <a class="back-link" href="../index.html#labs" data-intro="0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>Tous les labs</a>
+    <p class="meta" data-intro="1">Lab 6 sur 8, DevSecOps, 2026</p>
+    <h1 id="lab-title" data-intro="2">Pipeline DevSecOps avec GitHub Actions</h1>
+    <p class="lead" data-intro="3">Un pipeline CI qui fait échouer le build dès qu'il détecte un secret, une vulnérabilité critique ou une mauvaise pratique Python, puis la correction du code jusqu'à obtenir un pipeline entièrement vert.</p>
+    <div class="actions" data-intro="4">
+      <a class="btn btn-primary" href="https://github.com/Bradley0l/devsecops-python-demo" target="_blank" rel="noopener"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>Voir le code sur GitHub<span class="sr-only"> (nouvel onglet)</span></a>
+    </div>
+    <dl class="lab-facts" data-intro="5">
+      <div><dt>Intégration continue</dt><dd>GitHub Actions, 5 jobs</dd></div>
+      <div><dt>Secrets</dt><dd>Gitleaks</dd></div>
+      <div><dt>Analyse statique</dt><dd>Bandit, Semgrep</dd></div>
+      <div><dt>Dépendances et image</dt><dd>Trivy</dd></div>
+    </dl>
+  </section>
+
+  <div class="lab-layout container">
+    <nav class="lab-toc" aria-label="Sommaire du lab">
+      <p class="lab-toc-title">Sommaire</p>
+      <ol>
+          <li><a href="#pipeline">Le pipeline</a></li>
+          <li><a href="#premier-push">Premier push</a></li>
+          <li><a href="#corrections">Corrections</a></li>
+          <li><a href="#lecons">Leçons</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="pipeline" aria-labelledby="pipeline-t">
+        <h2 id="pipeline-t">Le pipeline</h2>
+        <pre role="img" aria-label="À chaque push, trois contrôles tournent en parallèle : scan de secrets, analyse statique et scan des dépendances. S'ils réussissent tous, l'image Docker est scannée, puis le build final s'exécute."><code> push / pull request
+        │
+        ├──► 1. Secret scan ........ Gitleaks
+        ├──► 2. SAST ............... Bandit + Semgrep
+        └──► 3. Dépendances ........ Trivy fs (CRITICAL, HIGH)
+                     │   (les 3 doivent réussir)
+                     ▼
+             4. Image Docker ....... Trivy image (CRITICAL)
+                     │
+                     ▼
+             5. Build final</code></pre>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Étape</th><th scope="col">Outil</th><th scope="col">Bloque si…</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Secret scanning</th><td>Gitleaks</td><td>Clé d'API, mot de passe ou jeton en dur dans l'historique Git</td></tr>
+          <tr><th scope="row">SAST</th><td>Bandit, Semgrep</td><td>Faille Python de sévérité moyenne ou plus (injection, <code>debug=True</code>…)</td></tr>
+          <tr><th scope="row">Dépendances</th><td>Trivy <code>fs</code></td><td>CVE critique ou haute dans <code>requirements.txt</code></td></tr>
+          <tr><th scope="row">Image Docker</th><td>Trivy <code>image</code></td><td>CVE critique dans l'image construite</td></tr>
+          <tr><th scope="row">Build</th><td>Aucun</td><td>Ne s'exécute que si tous les contrôles précédents sont verts</td></tr>
+        </tbody>
+      </table></div>
+      </section>
+
+      <section id="premier-push" aria-labelledby="premier-push-t">
+        <h2 id="premier-push-t">Premier push : le pipeline bloque</h2>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Fichier</th><th scope="col">Problème introduit volontairement</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>app/main.py</code></th><td>Clé AWS factice codée en dur</td></tr>
+          <tr><th scope="row"><code>app/main.py</code></th><td><code>subprocess</code> avec <code>shell=True</code>&nbsp;: injection de commande</td></tr>
+          <tr><th scope="row"><code>app/main.py</code></th><td><code>debug=True</code> sur <code>0.0.0.0</code>&nbsp;: débogueur exposé</td></tr>
+          <tr><th scope="row"><code>requirements.txt</code></th><td>Flask 2.0.1 et requests 2.25.1, versions avec CVE connues</td></tr>
+          <tr><th scope="row"><code>Dockerfile</code></th><td>Image <code>python:3.9-slim</code> ancienne, exécution en root</td></tr>
+        </tbody>
+      </table></div>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../assets/img/labs/devsecops/pipeline-echec.webp" aria-label="Agrandir la capture : Premier push : l'analyse statique et le scan des dépendances échouent, l'image et le build sont annulés."><img src="../assets/img/labs/devsecops/pipeline-echec.webp" alt="Premier push : l'analyse statique et le scan des dépendances échouent, l'image et le build sont annulés." width="1600" height="781" loading="lazy" decoding="async"></a>
+          <figcaption>Premier push&nbsp;: l'analyse statique et le scan des dépendances échouent, l'image et le build sont annulés.</figcaption>
+        </figure>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Job</th><th scope="col">Résultat</th><th scope="col">Raison</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Secret scanning</th><td>Réussi</td><td>Aucune règle Gitleaks déclenchée sur cette clé factice</td></tr>
+          <tr><th scope="row">SAST</th><td>Échec</td><td><code>shell=True</code>, <code>debug=True</code></td></tr>
+          <tr><th scope="row">Dépendances</th><td>Échec</td><td>CVE sur Flask 2.0.1 et requests 2.25.1</td></tr>
+          <tr><th scope="row">Image Docker</th><td>Annulé</td><td>Dépend des trois jobs précédents</td></tr>
+          <tr><th scope="row">Build final</th><td>Annulé</td><td>Aucune image non sécurisée n'est construite</td></tr>
+        </tbody>
+      </table></div>
+        <p>C'est le comportement attendu&nbsp;: le pipeline refuse de construire un artefact non sûr.</p>
+      </section>
+
+      <section id="corrections" aria-labelledby="corrections-t">
+        <h2 id="corrections-t">Corrections</h2>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Avant</th><th scope="col">Après</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Secret en dur dans le code</th><td>Lu depuis l'environnement, à terme depuis Azure Key Vault</td></tr>
+          <tr><th scope="row"><code>subprocess(..., shell=True)</code></th><td>Fonctionnalité supprimée&nbsp;: surface d'attaque réduite</td></tr>
+          <tr><th scope="row"><code>debug=True</code> sur <code>0.0.0.0</code></th><td>Serveur de développement local uniquement, Gunicorn en production</td></tr>
+          <tr><th scope="row">Flask 2.0.1, requests 2.25.1</th><td>Flask 3.0 ou plus, requests 2.31 ou plus</td></tr>
+          <tr><th scope="row"><code>python:3.9-slim</code> en root</th><td><code>python:3.12-alpine</code> avec un utilisateur non-root</td></tr>
+        </tbody>
+      </table></div>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../assets/img/labs/devsecops/pipeline-vert.webp" aria-label="Agrandir la capture : Après correction : les 5 contrôles passent."><img src="../assets/img/labs/devsecops/pipeline-vert.webp" alt="Après correction : les 5 contrôles passent." width="1185" height="595" loading="lazy" decoding="async"></a>
+          <figcaption>Après correction&nbsp;: les 5 contrôles passent.</figcaption>
+        </figure>
+      </section>
+
+      <section id="lecons" aria-labelledby="lecons-t">
+        <h2 id="lecons-t">Ce que j'ai appris</h2>
+        <ul>
+          <li>Le shift-left donne un retour en quelques secondes à chaque push, au lieu d'un audit en fin de projet.</li>
+          <li>Les dépendances entre jobs (<code>needs:</code>) empêchent de construire une image tant que le code n'est pas propre.</li>
+          <li>Corriger n'est pas toujours patcher&nbsp;: supprimer une fonctionnalité dangereuse et inutile est parfois la meilleure remédiation.</li>
+          <li>Gitleaks n'a pas détecté la clé d'exemple&nbsp;: un scanner n'est pas infaillible, d'où l'intérêt de cumuler plusieurs couches.</li>
+        </ul>
+        <h3>Prochaines étapes</h3>
+        <ul>
+          <li>Épingler les actions sur un SHA plutôt que sur une branche (chaîne d'approvisionnement).</li>
+          <li>Publier les résultats en SARIF dans l'onglet Security de GitHub.</li>
+        </ul>
+      </section>
+
+      <nav class="lab-pager" aria-label="Autres labs">
+        <a class="prev" href="key-vault.html"><span>Lab précédent</span><strong>Azure Key Vault&nbsp;: zéro secret dans le code</strong></a>
+        <a class="next" href="terraform-security.html"><span>Lab suivant</span><strong>Terraform Security&nbsp;: scanner et corriger l'IaC</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© <span id="year">2026</span> Komla André ZAMI</p>
+    <a href="#top">Haut de page</a>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

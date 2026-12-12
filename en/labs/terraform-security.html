@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terraform Security: scanning and fixing IaC — Lab by Komla André ZAMI</title>
+  <meta name="description" content="Shift-left on infrastructure: Terraform code for a misconfigured Azure Storage Account, tfsec scan (1 critical, 1 high), fix and validation.">
+  <meta name="author" content="Komla André ZAMI">
+  <meta property="og:title" content="Terraform Security: scanning and fixing IaC — Komla André ZAMI">
+  <meta property="og:description" content="Shift-left on infrastructure: Terraform code for a misconfigured Azure Storage Account, tfsec scan (1 critical, 1 high), fix and validation.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235FD4C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="alternate" hreflang="fr" href="../../labs/terraform-security.html">
+  <link rel="alternate" hreflang="en" href="terraform-security.html">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="Main navigation">
+    <a class="brand" href="../index.html" aria-label="Komla André ZAMI, home">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Komla André ZAMI</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a class="active" aria-current="true" href="../index.html#labs">Labs</a></li>
+      <li><a href="../index.html#experience">Experience</a></li>
+      <li><a href="../index.html#competences">Skills</a></li>
+      <li><a href="../index.html#certifications">Certifications</a></li>
+      <li><a href="../index.html#formation">Education</a></li>
+      <li><a href="../index.html#sites">Websites</a></li>
+      <li><a class="nav-cta" href="../index.html#contact">Contact</a></li>
+    </ul>
+    <div class="lang-switch" data-active="en" role="group" aria-label="Site language">
+      <svg class="lang-globe" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      <span class="lang-track">
+        <span class="lang-thumb" aria-hidden="true"></span>
+        <a class="lang-opt" href="../../labs/terraform-security.html" hreflang="fr" lang="fr" aria-label="Version française">FR</a>
+        <span class="lang-opt" aria-current="true">EN</span>
+      </span>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+      <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </nav>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main id="main">
+  <section id="top" class="lab-hero container" aria-labelledby="lab-title">
+    <a class="back-link" href="../index.html#labs" data-intro="0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>All labs</a>
+    <p class="meta" data-intro="1">Lab 7 of 8, infrastructure as code security, 2026</p>
+    <h1 id="lab-title" data-intro="2">Terraform Security: scanning and fixing IaC</h1>
+    <p class="lead" data-intro="3">Catching cloud misconfigurations in Terraform code, before any <code>terraform apply</code>: vulnerable code, scan, findings, fix, then a secure configuration.</p>
+    <div class="actions" data-intro="4">
+      <p class="private-note"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Private GitHub repo: the screenshots and write-up are on this page</p>
+    </div>
+    <dl class="lab-facts" data-intro="5">
+      <div><dt>Infrastructure as code</dt><dd>Terraform (azurerm)</dd></div>
+      <div><dt>Scanner</dt><dd>tfsec</dd></div>
+      <div><dt>Resource</dt><dd>Azure Storage Account</dd></div>
+      <div><dt>Result</dt><dd>2 issues, then 0</dd></div>
+    </dl>
+  </section>
+
+  <div class="lab-layout container">
+    <nav class="lab-toc" aria-label="Lab contents">
+      <p class="lab-toc-title">Contents</p>
+      <ol>
+          <li><a href="#code">Vulnerable code</a></li>
+          <li><a href="#scan">Scanning with tfsec</a></li>
+          <li><a href="#correction">Fix</a></li>
+          <li><a href="#checkov">Problem encountered</a></li>
+          <li><a href="#lecons">Lessons</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="code" aria-labelledby="code-t">
+        <h2 id="code-t">Vulnerable code</h2>
+        <p>An Azure Storage Account with three classic mistakes:</p>
+        <pre><code>resource "azurerm_storage_account" "example" {
+  # ...
+  public_network_access_enabled = true      # exposed to the Internet
+  min_tls_version               = "TLS1_0"  # obsolete TLS
+  enable_https_traffic_only     = false     # plain HTTP allowed
+}</code></pre>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/terraform-security/code-vulnerable.webp" aria-label="Enlarge the screenshot: The vulnerable main.tf file in VS Code."><img src="../../assets/img/labs/terraform-security/code-vulnerable.webp" alt="The vulnerable main.tf file in VS Code." width="1502" height="937" loading="lazy" decoding="async"></a>
+          <figcaption>The vulnerable main.tf file in VS Code.</figcaption>
+        </figure>
+      </section>
+
+      <section id="scan" aria-labelledby="scan-t">
+        <h2 id="scan-t">Scanning with tfsec</h2>
+        <figure class="shot reveal shot-narrow">
+          <a class="shot-link" href="../../assets/img/labs/terraform-security/tfsec-avant.webp" aria-label="Enlarge the screenshot: tfsec reports both issues, with the affected line and the suggested fix."><img src="../../assets/img/labs/terraform-security/tfsec-avant.webp" alt="tfsec reports both issues, with the affected line and the suggested fix." width="1142" height="987" loading="lazy" decoding="async"></a>
+          <figcaption>tfsec reports both issues, with the affected line and the suggested fix.</figcaption>
+        </figure>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Severity</th><th scope="col">tfsec rule</th><th scope="col">Issue</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Critical</th><td><code>azure-storage-use-secure-tls-policy</code></td><td>The Storage Account accepts TLS 1.0</td></tr>
+          <tr><th scope="row">High</th><td><code>azure-storage-enforce-https</code></td><td>HTTPS not enforced: data readable if intercepted</td></tr>
+        </tbody>
+      </table></div>
+        <figure class="shot reveal shot-narrow">
+          <a class="shot-link" href="../../assets/img/labs/terraform-security/tfsec-resume.webp" aria-label="Enlarge the screenshot: Summary before the fix: 1 critical, 1 high."><img src="../../assets/img/labs/terraform-security/tfsec-resume.webp" alt="Summary before the fix: 1 critical, 1 high." width="560" height="606" loading="lazy" decoding="async"></a>
+          <figcaption>Summary before the fix: 1 critical, 1 high.</figcaption>
+        </figure>
+      </section>
+
+      <section id="correction" aria-labelledby="correction-t">
+        <h2 id="correction-t">Fix and validation</h2>
+        <pre><code>resource "azurerm_storage_account" "example" {
+  # ...
+  public_network_access_enabled = false     # no direct public access
+  min_tls_version               = "TLS1_2"  # TLS 1.2 minimum
+  enable_https_traffic_only     = true      # HTTPS only
+}</code></pre>
+        <figure class="shot reveal shot-narrow">
+          <a class="shot-link" href="../../assets/img/labs/terraform-security/tfsec-apres.webp" aria-label="Enlarge the screenshot: After the fix: 2 checks passed, no problems detected."><img src="../../assets/img/labs/terraform-security/tfsec-apres.webp" alt="After the fix: 2 checks passed, no problems detected." width="877" height="817" loading="lazy" decoding="async"></a>
+          <figcaption>After the fix: 2 checks passed, no problems detected.</figcaption>
+        </figure>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Result</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Critical</th><td>1</td><td><strong>0</strong></td></tr>
+          <tr><th scope="row">High</th><td>1</td><td><strong>0</strong></td></tr>
+          <tr><th scope="row">Passed</th><td>0</td><td><strong>2</strong></td></tr>
+        </tbody>
+      </table></div>
+      </section>
+
+      <section id="checkov" aria-labelledby="checkov-t">
+        <h2 id="checkov-t">Problem encountered: Checkov blocked by Windows</h2>
+        <p>Checkov failed while loading a compiled library: the Windows application control policy (Smart App Control) blocked the DLL installed in the user profile. Chosen solution: <strong>tfsec</strong>, shipped as a standalone binary with no Python dependency. Other options: Checkov in Docker, or Trivy.</p>
+        <div class="note"><p class="note-title">Another pitfall</p><p>Run from the wrong folder, tfsec showed “files read 0”: the scan must run from the folder that contains the <code>.tf</code> files.</p></div>
+      </section>
+
+      <section id="lecons" aria-labelledby="lecons-t">
+        <h2 id="lecons-t">What I learned</h2>
+        <ul>
+          <li>A misconfiguration written in code is deployed every time: fixing it in the code fixes it everywhere.</li>
+          <li>The IaC scanner must run before <code>terraform apply</code>, ideally in CI on every pull request.</li>
+          <li>The <code>terraform.tfstate</code> file can contain secrets: never in Git, always in an encrypted remote backend.</li>
+        </ul>
+        <h3>Next steps</h3>
+        <ul>
+          <li>Forbid public containers and encrypt with a customer-managed key.</li>
+          <li>Add <code>terraform validate</code> and Trivy to GitHub Actions to block non-compliant pull requests.</li>
+        </ul>
+      </section>
+
+      <nav class="lab-pager" aria-label="Other labs">
+        <a class="prev" href="devsecops.html"><span>Previous lab</span><strong>DevSecOps pipeline with GitHub Actions</strong></a>
+        <a class="next" href="vpn-fortigate.html"><span>Next lab</span><strong>FortiGate IPsec VPN for remote trainers</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© <span id="year">2026</span> Komla André ZAMI</p>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script src="../../assets/js/main.js" defer></script>
+</body>
+</html>

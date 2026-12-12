@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AD + Okta + Microsoft Sentinel — Lab by Komla André ZAMI</title>
+  <meta name="description" content="Hybrid identity lab: on-premises Active Directory federated with Okta (OIDC SSO, Joiner/Mover/Leaver lifecycle), AD logs in Microsoft Sentinel, 3 KQL rules and remediation.">
+  <meta name="author" content="Komla André ZAMI">
+  <meta property="og:title" content="AD + Okta + Microsoft Sentinel — Komla André ZAMI">
+  <meta property="og:description" content="Hybrid identity lab: on-premises Active Directory federated with Okta (OIDC SSO, Joiner/Mover/Leaver lifecycle), AD logs in Microsoft Sentinel, 3 KQL rules and remediation.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235FD4C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="alternate" hreflang="fr" href="../../labs/identite-hybride.html">
+  <link rel="alternate" hreflang="en" href="identite-hybride.html">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="Main navigation">
+    <a class="brand" href="../index.html" aria-label="Komla André ZAMI, home">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Komla André ZAMI</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a class="active" aria-current="true" href="../index.html#labs">Labs</a></li>
+      <li><a href="../index.html#experience">Experience</a></li>
+      <li><a href="../index.html#competences">Skills</a></li>
+      <li><a href="../index.html#certifications">Certifications</a></li>
+      <li><a href="../index.html#formation">Education</a></li>
+      <li><a href="../index.html#sites">Websites</a></li>
+      <li><a class="nav-cta" href="../index.html#contact">Contact</a></li>
+    </ul>
+    <div class="lang-switch" data-active="en" role="group" aria-label="Site language">
+      <svg class="lang-globe" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      <span class="lang-track">
+        <span class="lang-thumb" aria-hidden="true"></span>
+        <a class="lang-opt" href="../../labs/identite-hybride.html" hreflang="fr" lang="fr" aria-label="Version française">FR</a>
+        <span class="lang-opt" aria-current="true">EN</span>
+      </span>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+      <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </nav>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main id="main">
+  <section id="top" class="lab-hero container" aria-labelledby="lab-title">
+    <a class="back-link" href="../index.html#labs" data-intro="0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>All labs</a>
+    <p class="meta" data-intro="1">Lab 1 of 8, hybrid identity and detection, 2026</p>
+    <h1 id="lab-title" data-intro="2">AD + Okta + Microsoft Sentinel</h1>
+    <p class="lead" data-intro="3">An on-premises Active Directory connected to Okta for SSO and MFA, with its security logs flowing into Microsoft Sentinel. The lab goes from account creation all the way to detecting attacks and fixing them at the source.</p>
+    <div class="actions" data-intro="4">
+      <a class="btn btn-primary" href="https://github.com/Bradley0l/hybrid-identity-okta-azure" target="_blank" rel="noopener"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>View the code on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
+    </div>
+    <dl class="lab-facts" data-intro="5">
+      <div><dt>Environment</dt><dd>VMware Workstation and Azure</dd></div>
+      <div><dt>Directory</dt><dd>andre.lab, Windows Server 2025</dd></div>
+      <div><dt>Identity provider</dt><dd>Okta, OIDC SSO</dd></div>
+      <div><dt>SIEM</dt><dd>Microsoft Sentinel, KQL</dd></div>
+    </dl>
+  </section>
+
+  <div class="lab-layout container">
+    <nav class="lab-toc" aria-label="Lab contents">
+      <p class="lab-toc-title">Contents</p>
+      <ol>
+          <li><a href="#objectif">Goal</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#avancement">Progress</a></li>
+          <li><a href="#annuaire">Directory and Okta</a></li>
+          <li><a href="#sso">OIDC SSO</a></li>
+          <li><a href="#jml">JML lifecycle</a></li>
+          <li><a href="#detection">Sentinel detection</a></li>
+          <li><a href="#durcissement">Hardening</a></li>
+          <li><a href="#decisions">Decisions</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="objectif" aria-labelledby="objectif-t">
+        <h2 id="objectif-t">Goal</h2>
+        <p>Demonstrate the core skills of an IAM-focused Security Architect:</p>
+        <ul>
+          <li><strong>Hybrid IAM</strong>: AD is the source of truth, Okta the cloud identity provider, with delegated authentication.</li>
+          <li><strong>PowerShell automation</strong>: directory, OUs, RBAC groups, Joiner/Mover/Leaver scenarios.</li>
+          <li><strong>OIDC federation</strong> with authorization centralized at the IdP.</li>
+          <li><strong>Secure remote administration</strong>: OpenSSH, least-privilege firewall.</li>
+          <li><strong>Detection</strong>: AD logs in a SIEM, with detection rules.</li>
+        </ul>
+      </section>
+
+      <section id="architecture" aria-labelledby="architecture-t">
+        <h2 id="architecture-t">Architecture</h2>
+        <pre role="img" aria-label="The user opens the OIDC app, which redirects to Okta. Okta delegates authentication to the Okta agent installed on DC01. DC01 logs flow through Azure Arc and the AMA agent to Microsoft Sentinel, whose KQL rules create incidents."><code>User ──► OIDC app (Flask) ──► Okta ◄──► Okta AD agent ── DC01 (andre.lab)
+                                                              │ Azure Arc + AMA
+                                                              ▼
+                       Incidents ◄── KQL rules ── Microsoft Sentinel</code></pre>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Component</th><th scope="col">Role</th><th scope="col">Hosting</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>vm-dc01</code></th><td>Domain controller <code>andre.lab</code> (AD DS + DNS) and Okta AD agent</td><td>VMware, local</td></tr>
+          <tr><th scope="row">Okta tenant</th><td>Universal Directory, delegated authentication, access policies</td><td>Cloud (Okta Integrator Free)</td></tr>
+          <tr><th scope="row">OIDC app (Flask)</th><td>App protected by Okta, restricted to the <code>GG_IT</code> group</td><td>Local workstation</td></tr>
+          <tr><th scope="row">SIEM</th><td>Collection and detection of AD logs</td><td>Microsoft Sentinel (Azure)</td></tr>
+        </tbody>
+      </table></div>
+        <p>The Okta agent opens <strong>no inbound port</strong> to AD: it connects outbound on port 443. The user opens the app, is redirected to Okta, signs in with their AD password, then returns to the app.</p>
+      </section>
+
+      <section id="avancement" aria-labelledby="avancement-t">
+        <h2 id="avancement-t">Progress</h2>
+        <ol class="phases">
+          <li><span><span class="badge badge-done">Done</span></span><span><strong>Infrastructure</strong>: Windows Server 2025 VM on VMware, administered over OpenSSH with only port 22 open.</span></li>
+          <li><span><span class="badge badge-done">Done</span></span><span><strong>Domain controller</strong>: <code>andre.lab</code> forest, integrated DNS.</span></li>
+          <li><span><span class="badge badge-done">Done</span></span><span><strong>Directory</strong>: OUs, RBAC groups and users created by script, advanced auditing.</span></li>
+          <li><span><span class="badge badge-done">Done</span></span><span><strong>Okta integration</strong>: AD agent, import, delegated authentication.</span></li>
+          <li><span><span class="badge badge-done">Done</span></span><span><strong>OIDC SSO</strong>: Flask app protected by Okta, access restricted to <code>GG_IT</code>.</span></li>
+          <li><span><span class="badge badge-done">Done</span></span><span><strong>JML lifecycle</strong>: driven from AD, mirrored in Okta.</span></li>
+          <li><span><span class="badge">In progress</span></span><span><strong>Detection</strong>: AD logs collected and 3 KQL rules active; the Okta connector is still to be finalized.</span></li>
+          <li><span><span class="badge">In progress</span></span><span><strong>Hardening</strong>: remediations applied and MFA required; the final cleanup of test accounts remains.</span></li>
+        </ol>
+      </section>
+
+      <section id="annuaire" aria-labelledby="annuaire-t">
+        <h2 id="annuaire-t">Directory and Okta integration</h2>
+        <p>The <code>02-Populate-AD.ps1</code> script creates the OUs under <code>OU=ANDRE</code> (Users, Groups, ServiceAccounts, Disabled), the <code>GG_IT</code>, <code>GG_Finance</code>, <code>GG_RH</code>, <code>GG_Ventes</code> and <code>GG_Okta_Sync</code> groups, and four test users. Advanced auditing is enabled with <code>auditpol</code>.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/ad-populate.webp" aria-label="Enlarge the screenshot: Users and RBAC groups created by script."><img src="../../assets/img/labs/identite-hybride/ad-populate.webp" alt="Users and RBAC groups created by script." width="992" height="317" loading="lazy" decoding="async"></a>
+          <figcaption>Users and RBAC groups created by script.</figcaption>
+        </figure>
+        <p>The Okta AD agent is installed on the domain controller, then the directory is imported: 4 users and 5 groups. With delegated authentication, Okta checks the password against AD: no password is copied to the cloud.</p>
+        <div class="shots">
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/okta-agent.webp" aria-label="Enlarge the screenshot: The Okta AD agent running on the domain controller."><img src="../../assets/img/labs/identite-hybride/okta-agent.webp" alt="The Okta AD agent running on the domain controller." width="1600" height="780" loading="lazy" decoding="async"></a>
+          <figcaption>The Okta AD agent running on the domain controller.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/okta-users.webp" aria-label="Enlarge the screenshot: AD users imported and active in Okta."><img src="../../assets/img/labs/identite-hybride/okta-users.webp" alt="AD users imported and active in Okta." width="1600" height="674" loading="lazy" decoding="async"></a>
+          <figcaption>AD users imported and active in Okta.</figcaption>
+        </figure>
+      </div>
+        <div class="note"><p class="note-title">Notable troubleshooting</p><ul>
+          <li>The agent must run on Windows Server: the installer refuses Windows 11.</li>
+          <li>A typo in the Okta organization name (<code>investigator</code> instead of <code>integrator</code>) sent the agent elsewhere. The complete absence of any trace in the System Log was the decisive clue.</li>
+          <li>The VM clock was off, which made MFA loop endlessly: session tokens are timestamped. Fixed with <code>w32tm /resync</code> and <code>Set-TimeZone</code>.</li>
+          <li><code>New-ADUser</code> forces a password change at next logon by default, which breaks delegated authentication. <code>-ChangePasswordAtLogon $false</code> is required.</li>
+        </ul></div>
+      </section>
+
+      <section id="sso" aria-labelledby="sso-t">
+        <h2 id="sso-t">OIDC SSO and access control</h2>
+        <p>The Flask demo app handles no passwords: it delegates sign-in to Okta (Authorization Code flow) and displays the ID token claims. In Okta, the app is assigned only to the <code>GG_IT</code> group: that is where access control happens.</p>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">User</th><th scope="col">Group</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Alice Martin</th><td><code>GG_IT</code></td><td><strong>Access granted</strong>: authenticated through AD, she sees the app and its claims</td></tr>
+          <tr><th scope="row">Bob Diallo</th><td>Finance</td><td><strong><code>access_denied</code></strong> by Okta: authenticated, but not assigned to the app</td></tr>
+        </tbody>
+      </table></div>
+        <div class="shots">
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/oidc-refus.webp" aria-label="Enlarge the screenshot: User authenticated but denied (403) until she is a member of GG_IT."><img src="../../assets/img/labs/identite-hybride/oidc-refus.webp" alt="User authenticated but denied (403) until she is a member of GG_IT." width="1442" height="635" loading="lazy" decoding="async"></a>
+          <figcaption>User authenticated but denied (403) until she is a member of GG_IT.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/oidc-acces.webp" aria-label="Enlarge the screenshot: After joining GG_IT: access granted, OIDC token claims displayed."><img src="../../assets/img/labs/identite-hybride/oidc-acces.webp" alt="After joining GG_IT: access granted, OIDC token claims displayed." width="981" height="680" loading="lazy" decoding="async"></a>
+          <figcaption>After joining GG_IT: access granted, OIDC token claims displayed.</figcaption>
+        </figure>
+      </div>
+        <div class="note"><p class="note-title">Architecture decision</p><p>The <code>groups</code> claim of the default authorization server did not return the imported AD groups. Rather than working around it, authorization stays centralized at the IdP: Okta only issues a token to <code>GG_IT</code> members, so any user who reaches the app is already authorized.</p></div>
+      </section>
+
+      <section id="jml" aria-labelledby="jml-t">
+        <h2 id="jml-t">Joiner / Mover / Leaver lifecycle</h2>
+        <p>Everything is driven from AD: Okta only mirrors the state of the directory. The scenario is played on the test user Emma Sow, with one script per step.</p>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Step</th><th scope="col">Action in AD</th><th scope="col">Effect on access</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Joiner</th><td>Account created in <code>GG_Ventes</code></td><td>Active account, but no access to the app, which is reserved for <code>GG_IT</code></td></tr>
+          <tr><th scope="row">Mover</th><td><code>Move-ADObject</code> and move to <code>GG_IT</code></td><td>Access to the app granted automatically, without touching Okta</td></tr>
+          <tr><th scope="row">Leaver</th><td><code>Disable-ADAccount</code> and removal from groups</td><td>Access revoked everywhere: the account can no longer authenticate</td></tr>
+        </tbody>
+      </table></div>
+        <div class="shots">
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/jml-joiner.webp" aria-label="Enlarge the screenshot: Joiner: Emma joins Sales, with no access to the app."><img src="../../assets/img/labs/identite-hybride/jml-joiner.webp" alt="Joiner: Emma joins Sales, with no access to the app." width="1600" height="761" loading="lazy" decoding="async"></a>
+          <figcaption>Joiner: Emma joins Sales, with no access to the app.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/jml-mover.webp" aria-label="Enlarge the screenshot: Mover: Emma moves to IT, access follows automatically."><img src="../../assets/img/labs/identite-hybride/jml-mover.webp" alt="Mover: Emma moves to IT, access follows automatically." width="1600" height="772" loading="lazy" decoding="async"></a>
+          <figcaption>Mover: Emma moves to IT, access follows automatically.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/jml-leaver.webp" aria-label="Enlarge the screenshot: Leaver: account disabled, access revoked everywhere."><img src="../../assets/img/labs/identite-hybride/jml-leaver.webp" alt="Leaver: account disabled, access revoked everywhere." width="1600" height="587" loading="lazy" decoding="async"></a>
+          <figcaption>Leaver: account disabled, access revoked everywhere.</figcaption>
+        </figure>
+      </div>
+        <p><strong>Key point</strong>: no manual action in Okta. Adding a user to or removing them from an AD group is enough to open or close their application access.</p>
+      </section>
+
+      <section id="detection" aria-labelledby="detection-t">
+        <h2 id="detection-t">Detection with Microsoft Sentinel</h2>
+        <p>The domain controller, running on VMware, is connected to Azure through <strong>Azure Arc</strong>. The <strong>Azure Monitor Agent (AMA)</strong> collects its security events through a data collection rule (DCR) that feeds the <code>SecurityEvent</code> table of the Log Analytics workspace where Sentinel is enabled.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/securityevent.webp" aria-label="Enlarge the screenshot: AD security events arriving in the SecurityEvent table."><img src="../../assets/img/labs/identite-hybride/securityevent.webp" alt="AD security events arriving in the SecurityEvent table." width="1600" height="776" loading="lazy" decoding="async"></a>
+          <figcaption>AD security events arriving in the SecurityEvent table.</figcaption>
+        </figure>
+        <p>Arc onboarding uses a <strong>service principal</strong> with the minimal <em>Azure Connected Machine Onboarding</em> role, scoped to the resource group: interactive onboarding failed with a personal account, and this is also the right practice in production.</p>
+        <h3>Three detection rules</h3>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Rule</th><th scope="col">Event</th><th scope="col">MITRE ATT&amp;CK</th><th scope="col">Severity</th><th scope="col">Trigger test</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Brute force / password spray</th><td><code>4625</code></td><td>T1110</td><td>Medium</td><td>10 failed sign-ins on one account</td></tr>
+          <tr><th scope="row">Added to a privileged group</th><td><code>4728</code> / <code>4732</code> / <code>4756</code></td><td>T1098</td><td>High</td><td>A Finance account added to Domain Admins</td></tr>
+          <tr><th scope="row">Kerberoasting</th><td><code>4769</code> (RC4)</td><td>T1558.003</td><td>High</td><td>RC4 TGS ticket requested for a service SPN</td></tr>
+        </tbody>
+      </table></div>
+        <p>Each rule maps entities (account, host, IP) to enrich the incident, which is created automatically as soon as the rule returns a result.</p>
+        <div class="shots">
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/kql-bruteforce.webp" aria-label="Enlarge the screenshot: Brute-force detection KQL query: 10 failures detected."><img src="../../assets/img/labs/identite-hybride/kql-bruteforce.webp" alt="Brute-force detection KQL query: 10 failures detected." width="1600" height="769" loading="lazy" decoding="async"></a>
+          <figcaption>Brute-force detection KQL query: 10 failures detected.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/regles.webp" aria-label="Enlarge the screenshot: The 3 rules active in the Defender portal."><img src="../../assets/img/labs/identite-hybride/regles.webp" alt="The 3 rules active in the Defender portal." width="1600" height="774" loading="lazy" decoding="async"></a>
+          <figcaption>The 3 rules active in the Defender portal.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/incidents.webp" aria-label="Enlarge the screenshot: Incidents generated automatically by the rules."><img src="../../assets/img/labs/identite-hybride/incidents.webp" alt="Incidents generated automatically by the rules." width="1600" height="780" loading="lazy" decoding="async"></a>
+          <figcaption>Incidents generated automatically by the rules.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/kerberoasting-graphe.webp" aria-label="Enlarge the screenshot: Attack graph of the Kerberoasting incident: account, host and IP correlated."><img src="../../assets/img/labs/identite-hybride/kerberoasting-graphe.webp" alt="Attack graph of the Kerberoasting incident: account, host and IP correlated." width="1600" height="772" loading="lazy" decoding="async"></a>
+          <figcaption>Attack graph of the Kerberoasting incident: account, host and IP correlated.</figcaption>
+        </figure>
+      </div>
+        <div class="note"><p class="note-title">Noise reduction</p><p>The first runs created 5 identical incidents for a single attack: the rule ran every 5 minutes but looked back over the last hour. Fix: align the lookback window with the frequency (5 min / 5 min). In production: NRT rules or alert grouping.</p></div>
+        <div class="note"><p class="note-title">KQL tip</p><p>The fields specific to event 4769 (encryption type, SPN) were not parsed into columns. They are extracted directly from the raw XML in <code>EventData</code> with <code>extract()</code>.</p></div>
+        <p>The Okta connector for Sentinel is configured, but its deployment currently fails on the Azure side (502/504 gateway error, not a configuration error). It remains to be relaunched to also cover the cloud identity plane.</p>
+      </section>
+
+      <section id="durcissement" aria-labelledby="durcissement-t">
+        <h2 id="durcissement-t">Hardening: closing the loop</h2>
+        <p>Each detected attack is fixed at the source, purple-team style: detect, then remediate.</p>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Detected attack</th><th scope="col">Remediation applied</th><th scope="col">Principle</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Brute force (4625)</th><td>Account lockout after 5 failures, for 15 minutes</td><td>Stops the attack live, where detection only alerts after the fact</td></tr>
+          <tr><th scope="row">Kerberoasting (4769 RC4)</th><td>RC4 removed in favor of AES, random 30-character password on the service account</td><td>Tickets cannot be cracked offline. In production: a gMSA</td></tr>
+          <tr><th scope="row">Privilege escalation</th><td>Test account removed from Domain Admins</td><td>Tiering: a business account never enters Tier 0</td></tr>
+        </tbody>
+      </table></div>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/identite-hybride/durcissement.webp" aria-label="Enlarge the screenshot: Hardening applied: account lockout (5) and AES encryption (24)."><img src="../../assets/img/labs/identite-hybride/durcissement.webp" alt="Hardening applied: account lockout (5) and AES encryption (24)." width="1600" height="295" loading="lazy" decoding="async"></a>
+          <figcaption>Hardening applied: account lockout (5) and AES encryption (24).</figcaption>
+        </figure>
+        <p>Okta MFA is back to required, which closes the last lab shortcut. The final cleanup of test accounts remains.</p>
+      </section>
+
+      <section id="decisions" aria-labelledby="decisions-t">
+        <h2 id="decisions-t">Architecture decisions</h2>
+        <ul>
+          <li>AD as the source of truth, rather than Okta.</li>
+          <li>Delegated authentication, rather than password synchronization.</li>
+          <li>Authorization centralized at the IdP, rather than re-checked in each app.</li>
+          <li>Azure Arc onboarding with a minimal-role service principal, rather than interactively.</li>
+          <li>Accepted lab shortcut: the Okta agent on the DC. In production, a dedicated member server and at least two agents.</li>
+        </ul>
+      </section>
+
+      <nav class="lab-pager" aria-label="Other labs">
+        
+        <a class="next" href="ad-iam-pam.html"><span>Next lab</span><strong>Hybrid Enterprise Security Lab — AD, IAM &amp; PAM</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© <span id="year">2026</span> Komla André ZAMI</p>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script src="../../assets/js/main.js" defer></script>
+</body>
+</html>

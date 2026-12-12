@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FortiGate IPsec VPN for remote trainers — Lab by Komla André ZAMI</title>
+  <meta name="description" content="Internship project: secure remote access for trainers through an IPsec VPN on FortiGate, least privilege, hardening validated with Nmap and the logs.">
+  <meta name="author" content="Komla André ZAMI">
+  <meta property="og:title" content="FortiGate IPsec VPN for remote trainers — Komla André ZAMI">
+  <meta property="og:description" content="Internship project: secure remote access for trainers through an IPsec VPN on FortiGate, least privilege, hardening validated with Nmap and the logs.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235FD4C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="alternate" hreflang="fr" href="../../labs/vpn-fortigate.html">
+  <link rel="alternate" hreflang="en" href="vpn-fortigate.html">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="Main navigation">
+    <a class="brand" href="../index.html" aria-label="Komla André ZAMI, home">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Komla André ZAMI</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a class="active" aria-current="true" href="../index.html#labs">Labs</a></li>
+      <li><a href="../index.html#experience">Experience</a></li>
+      <li><a href="../index.html#competences">Skills</a></li>
+      <li><a href="../index.html#certifications">Certifications</a></li>
+      <li><a href="../index.html#formation">Education</a></li>
+      <li><a href="../index.html#sites">Websites</a></li>
+      <li><a class="nav-cta" href="../index.html#contact">Contact</a></li>
+    </ul>
+    <div class="lang-switch" data-active="en" role="group" aria-label="Site language">
+      <svg class="lang-globe" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      <span class="lang-track">
+        <span class="lang-thumb" aria-hidden="true"></span>
+        <a class="lang-opt" href="../../labs/vpn-fortigate.html" hreflang="fr" lang="fr" aria-label="Version française">FR</a>
+        <span class="lang-opt" aria-current="true">EN</span>
+      </span>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+      <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </nav>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main id="main">
+  <section id="top" class="lab-hero container" aria-labelledby="lab-title">
+    <a class="back-link" href="../index.html#labs" data-intro="0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>All labs</a>
+    <p class="meta" data-intro="1">Lab 8 of 8, network security internship, 2026</p>
+    <h1 id="lab-title" data-intro="2">FortiGate IPsec VPN for remote trainers</h1>
+    <p class="lead" data-intro="3">During my internship at WEB4JOBS: designing, deploying and validating secure remote access for remote trainers, through an IPsec VPN terminated on a FortiGate firewall. Everything was mocked up on VMware, with fictitious addresses.</p>
+    <div class="actions" data-intro="4">
+      <p class="private-note"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Private GitHub repo: the screenshots and write-up are on this page</p>
+    </div>
+    <dl class="lab-facts" data-intro="5">
+      <div><dt>Firewall</dt><dd>FortiGate VM (FortiOS 8.0)</dd></div>
+      <div><dt>Client</dt><dd>FortiClient VPN 7.0</dd></div>
+      <div><dt>Tunnel</dt><dd>IPsec dial-up, IKEv1 + XAuth</dd></div>
+      <div><dt>Audit</dt><dd>Kali Linux, Nmap, Wireshark</dd></div>
+    </dl>
+  </section>
+
+  <div class="lab-layout container">
+    <nav class="lab-toc" aria-label="Lab contents">
+      <p class="lab-toc-title">Contents</p>
+      <ol>
+          <li><a href="#apercu">Overview</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#tunnel">VPN tunnel</a></li>
+          <li><a href="#moindre-privilege">Least privilege</a></li>
+          <li><a href="#durcissement">Hardening</a></li>
+          <li><a href="#journaux">Logs</a></li>
+          <li><a href="#limites">Limits and next steps</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="apercu" aria-labelledby="apercu-t">
+        <h2 id="apercu-t">Overview</h2>
+        <ul>
+          <li><strong>IPsec VPN tunnel</strong> between the trainer's workstation (FortiClient) and the internal network.</li>
+          <li><strong>Encryption</strong> of the traffic verified in Wireshark: ESP packets are unreadable.</li>
+          <li><strong>Least privilege</strong>: the trainer only reaches the teaching server, never the admin workstation.</li>
+          <li><strong>Hardening</strong> of the firewall and Nmap vulnerability scan before and after.</li>
+          <li><strong>Multiple users</strong>: several simultaneous trainers with a single profile.</li>
+          <li><strong>Validation through the logs</strong> of the FortiGate: successful session, blocked access, failed authentication.</li>
+        </ul>
+      </section>
+
+      <section id="architecture" aria-labelledby="architecture-t">
+        <h2 id="architecture-t">Architecture</h2>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/vpn-fortigate/architecture.webp" aria-label="Enlarge the screenshot: Trainers on the WAN side, encrypted IPsec tunnels to the FortiGate, access limited to the teaching server."><img src="../../assets/img/labs/vpn-fortigate/architecture.webp" alt="Trainers on the WAN side, encrypted IPsec tunnels to the FortiGate, access limited to the teaching server." width="1500" height="949" loading="lazy" decoding="async"></a>
+          <figcaption>Trainers on the WAN side, encrypted IPsec tunnels to the FortiGate, access limited to the teaching server.</figcaption>
+        </figure>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Element</th><th scope="col">Interface</th><th scope="col">IP address</th><th scope="col">Role</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">FortiGate, WAN</th><td>port1</td><td><code>203.0.113.1/24</code></td><td>External side (simulated public IP)</td></tr>
+          <tr><th scope="row">FortiGate, LAN</th><td>port2</td><td><code>192.168.10.1/24</code></td><td>Internal network gateway</td></tr>
+          <tr><th scope="row">Teaching server</th><td>LAN</td><td><code>192.168.10.10/24</code></td><td>Course platform (Apache)</td></tr>
+          <tr><th scope="row">Trainer workstation</th><td>WAN</td><td><code>203.0.113.50/24</code></td><td>VPN client (FortiClient)</td></tr>
+          <tr><th scope="row">Audit workstation (Kali)</th><td>WAN</td><td><code>203.0.113.60/24</code></td><td>Security scans</td></tr>
+          <tr><th scope="row">VPN pool</th><td>Tunnel</td><td><code>10.10.10.1</code> to <code>.10</code></td><td>Addresses assigned to trainers</td></tr>
+        </tbody>
+      </table></div>
+      </section>
+
+      <section id="tunnel" aria-labelledby="tunnel-t">
+        <h2 id="tunnel-t">VPN tunnel and multiple users</h2>
+        <p>A single dial-up profile serves every trainer: each one signs in with their own XAuth credentials and receives a unique address from the pool. Encryption is verified in Wireshark, where the traffic only appears as ESP packets.</p>
+        <div class="shots">
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/vpn-fortigate/forticlient.webp" aria-label="Enlarge the screenshot: FortiClient connected to the VPN_Formateurs tunnel, with an address from the pool."><img src="../../assets/img/labs/vpn-fortigate/forticlient.webp" alt="FortiClient connected to the VPN_Formateurs tunnel, with an address from the pool." width="887" height="707" loading="lazy" decoding="async"></a>
+          <figcaption>FortiClient connected to the VPN_Formateurs tunnel, with an address from the pool.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/vpn-fortigate/deux-formateurs.webp" aria-label="Enlarge the screenshot: FortiGate dashboard: two trainers connected at the same time."><img src="../../assets/img/labs/vpn-fortigate/deux-formateurs.webp" alt="FortiGate dashboard: two trainers connected at the same time." width="1600" height="697" loading="lazy" decoding="async"></a>
+          <figcaption>FortiGate dashboard: two trainers connected at the same time.</figcaption>
+        </figure>
+      </div>
+      </section>
+
+      <section id="moindre-privilege" aria-labelledby="moindre-privilege-t">
+        <h2 id="moindre-privilege-t">Least privilege</h2>
+        <p>The firewall policies only allow the tunnel to reach the teaching server. The admin workstation stays unreachable.</p>
+        <figure class="shot reveal shot-narrow">
+          <a class="shot-link" href="../../assets/img/labs/vpn-fortigate/moindre-privilege.webp" aria-label="Enlarge the screenshot: From the trainer's workstation: the admin workstation (192.168.10.20) does not answer, the teaching server (192.168.10.10) does."><img src="../../assets/img/labs/vpn-fortigate/moindre-privilege.webp" alt="From the trainer's workstation: the admin workstation (192.168.10.20) does not answer, the teaching server (192.168.10.10) does." width="567" height="412" loading="lazy" decoding="async"></a>
+          <figcaption>From the trainer's workstation: the admin workstation (192.168.10.20) does not answer, the teaching server (192.168.10.10) does.</figcaption>
+        </figure>
+      </section>
+
+      <section id="durcissement" aria-labelledby="durcissement-t">
+        <h2 id="durcissement-t">Hardening and Nmap audit</h2>
+        <p>Hardening removes administration from the WAN interface, adds lockout after failed sign-ins and a session timeout. The effect is measured with an Nmap scan from the Kali workstation, before and after.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/vpn-fortigate/nmap-avant.webp" aria-label="Enlarge the screenshot: Before: the admin interface answers from the WAN."><img src="../../assets/img/labs/vpn-fortigate/nmap-avant.webp" alt="Before: the admin interface answers from the WAN." width="1506" height="777" loading="lazy" decoding="async"></a>
+          <figcaption>Before: the admin interface answers from the WAN.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/vpn-fortigate/nmap-apres.webp" aria-label="Enlarge the screenshot: After: 999 filtered ports, no admin interface exposed anymore."><img src="../../assets/img/labs/vpn-fortigate/nmap-apres.webp" alt="After: 999 filtered ports, no admin interface exposed anymore." width="892" height="262" loading="lazy" decoding="async"></a>
+          <figcaption>After: 999 filtered ports, no admin interface exposed anymore.</figcaption>
+        </figure>
+      </section>
+
+      <section id="journaux" aria-labelledby="journaux-t">
+        <h2 id="journaux-t">Validation through the logs</h2>
+        <p>The FortiGate logs prove the isolation: the trainer's traffic to the teaching server is accepted, traffic to the admin workstation is denied by policy.</p>
+        <div class="shots">
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/vpn-fortigate/log-vpn.webp" aria-label="Enlarge the screenshot: Trainer sessions to the teaching server, accepted."><img src="../../assets/img/labs/vpn-fortigate/log-vpn.webp" alt="Trainer sessions to the teaching server, accepted." width="1600" height="736" loading="lazy" decoding="async"></a>
+          <figcaption>Trainer sessions to the teaching server, accepted.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/vpn-fortigate/log-bloque.webp" aria-label="Enlarge the screenshot: Attempts to reach the admin workstation, denied."><img src="../../assets/img/labs/vpn-fortigate/log-bloque.webp" alt="Attempts to reach the admin workstation, denied." width="1600" height="701" loading="lazy" decoding="async"></a>
+          <figcaption>Attempts to reach the admin workstation, denied.</figcaption>
+        </figure>
+      </div>
+      </section>
+
+      <section id="limites" aria-labelledby="limites-t">
+        <h2 id="limites-t">Limits and next steps</h2>
+        <ul>
+          <li>DES encryption imposed by the evaluation license: AES-256 in production.</li>
+          <li>Add two-factor authentication or an LDAP directory.</li>
+          <li>FortiGuard security profiles (IPS, antivirus, web filtering).</li>
+          <li>High availability and centralized logging.</li>
+        </ul>
+      </section>
+
+      <nav class="lab-pager" aria-label="Other labs">
+        <a class="prev" href="terraform-security.html"><span>Previous lab</span><strong>Terraform Security: scanning and fixing IaC</strong></a>
+        <a class="next" href="../index.html#sites"><span>Outside cybersecurity</span><strong>Websites and apps</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© <span id="year">2026</span> Komla André ZAMI</p>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script src="../../assets/js/main.js" defer></script>
+</body>
+</html>

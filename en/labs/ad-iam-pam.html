@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hybrid Enterprise Security Lab — AD, IAM & PAM — Lab by Komla André ZAMI</title>
+  <meta name="description" content="Active Directory, IAM and PAM lab: two domain controllers, 500 identities provisioned with PowerShell, Keycloak, HashiCorp Vault and a Joiner/Mover/Leaver lifecycle with a safeguard.">
+  <meta name="author" content="Komla André ZAMI">
+  <meta property="og:title" content="Hybrid Enterprise Security Lab — AD, IAM & PAM — Komla André ZAMI">
+  <meta property="og:description" content="Active Directory, IAM and PAM lab: two domain controllers, 500 identities provisioned with PowerShell, Keycloak, HashiCorp Vault and a Joiner/Mover/Leaver lifecycle with a safeguard.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235FD4C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="alternate" hreflang="fr" href="../../labs/ad-iam-pam.html">
+  <link rel="alternate" hreflang="en" href="ad-iam-pam.html">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="Main navigation">
+    <a class="brand" href="../index.html" aria-label="Komla André ZAMI, home">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Komla André ZAMI</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a class="active" aria-current="true" href="../index.html#labs">Labs</a></li>
+      <li><a href="../index.html#experience">Experience</a></li>
+      <li><a href="../index.html#competences">Skills</a></li>
+      <li><a href="../index.html#certifications">Certifications</a></li>
+      <li><a href="../index.html#formation">Education</a></li>
+      <li><a href="../index.html#sites">Websites</a></li>
+      <li><a class="nav-cta" href="../index.html#contact">Contact</a></li>
+    </ul>
+    <div class="lang-switch" data-active="en" role="group" aria-label="Site language">
+      <svg class="lang-globe" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      <span class="lang-track">
+        <span class="lang-thumb" aria-hidden="true"></span>
+        <a class="lang-opt" href="../../labs/ad-iam-pam.html" hreflang="fr" lang="fr" aria-label="Version française">FR</a>
+        <span class="lang-opt" aria-current="true">EN</span>
+      </span>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+      <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </nav>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main id="main">
+  <section id="top" class="lab-hero container" aria-labelledby="lab-title">
+    <a class="back-link" href="../index.html#labs" data-intro="0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>All labs</a>
+    <p class="meta" data-intro="1">Lab 2 of 8, IAM and PAM, 2026</p>
+    <h1 id="lab-title" data-intro="2">Hybrid Enterprise Security Lab — AD, IAM &amp; PAM</h1>
+    <p class="lead" data-intro="3">A lab built from scratch on VMware: two domain controllers, a client workstation and a Linux server. It covers Active Directory administration, PowerShell automation, IAM with Keycloak, PAM with HashiCorp Vault and cloud security. Each module ends with an automated check.</p>
+    <div class="actions" data-intro="4">
+      <a class="btn btn-primary" href="https://github.com/Bradley0l/Lab_Complet" target="_blank" rel="noopener"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>View the code on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
+    </div>
+    <dl class="lab-facts" data-intro="5">
+      <div><dt>Domain</dt><dd>corp.atlas.lab</dd></div>
+      <div><dt>Machines</dt><dd>2 DCs, 1 workstation, 1 Linux server</dd></div>
+      <div><dt>Identities</dt><dd>500 accounts provisioned</dd></div>
+      <div><dt>Tools</dt><dd>PowerShell, Keycloak, Vault</dd></div>
+    </dl>
+  </section>
+
+  <div class="lab-layout container">
+    <nav class="lab-toc" aria-label="Lab contents">
+      <p class="lab-toc-title">Contents</p>
+      <ol>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#domaine">Domain and structure</a></li>
+          <li><a href="#provisionnement">500 identities</a></li>
+          <li><a href="#resilience">Resilience and troubleshooting</a></li>
+          <li><a href="#securite">AD security</a></li>
+          <li><a href="#iam-pam">Keycloak and Vault</a></li>
+          <li><a href="#cycle-de-vie">Full lifecycle</a></li>
+          <li><a href="#audit">Final audit</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="architecture" aria-labelledby="architecture-t">
+        <h2 id="architecture-t">Architecture</h2>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Machine</th><th scope="col">System</th><th scope="col">Role</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">DC01</th><td>Windows Server 2025</td><td>Domain controller, DNS, backup</td></tr>
+          <tr><th scope="row">DC02</th><td>Windows Server 2025</td><td>Second controller, replication, FSMO</td></tr>
+          <tr><th scope="row">WKS01</th><td>Windows 11</td><td>Domain-joined client workstation</td></tr>
+          <tr><th scope="row">LNX01</th><td>Ubuntu Server 24.04</td><td>Docker: Keycloak, Vault, PostgreSQL</td></tr>
+        </tbody>
+      </table></div>
+        <p>The <code>corp.atlas.lab</code> domain lives on an isolated host-only network with DHCP disabled: a domain controller needs a fixed address and must be its own DNS server. A second, NAT network gives Internet access to the Linux server only.</p>
+      </section>
+
+      <section id="domaine" aria-labelledby="domaine-t">
+        <h2 id="domaine-t">Domain and structure</h2>
+        <p>The server is promoted to controller of a new forest, then the domain is organized: OUs created by an idempotent script, groups following the <strong>AGDLP</strong> model (ten global groups by function, twenty domain local groups by resource), password reset delegated to the help desk instead of an admin role, default containers redirected to managed OUs, and a first Group Policy.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/agdlp.webp" aria-label="Enlarge the screenshot: AGDLP nesting: each global group becomes a member of its resource group."><img src="../../assets/img/labs/ad-iam-pam/agdlp.webp" alt="AGDLP nesting: each global group becomes a member of its resource group." width="677" height="360" loading="lazy" decoding="async"></a>
+          <figcaption>AGDLP nesting: each global group becomes a member of its resource group.</figcaption>
+        </figure>
+        <p>The module is validated by fourteen automated checks: OU count, group scopes, AGDLP compliance, redirection, delegation and presence of the GPO.</p>
+      </section>
+
+      <section id="provisionnement" aria-labelledby="provisionnement-t">
+        <h2 id="provisionnement-t">Provisioning 500 identities</h2>
+        <p>Five hundred identities are generated, then provisioned by a reusable PowerShell module: first as a dry run, then for real. Run again, the script creates no account and updates the 500 existing ones without errors: it is <strong>idempotent</strong>, like a script running every day on an HR export.</p>
+        <div class="shots">
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/identites-500.webp" aria-label="Enlarge the screenshot: Generating the 500 identities."><img src="../../assets/img/labs/ad-iam-pam/identites-500.webp" alt="Generating the 500 identities." width="531" height="90" loading="lazy" decoding="async"></a>
+          <figcaption>Generating the 500 identities.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/idempotence.webp" aria-label="Enlarge the screenshot: Second run: 0 created, 500 updated, 0 errors."><img src="../../assets/img/labs/ad-iam-pam/idempotence.webp" alt="Second run: 0 created, 500 updated, 0 errors." width="486" height="230" loading="lazy" decoding="async"></a>
+          <figcaption>Second run: 0 created, 500 updated, 0 errors.</figcaption>
+        </figure>
+      </div>
+        <p>Each account gets a home folder whose permissions are set by SID, with inheritance broken: each user is isolated in their own folder.</p>
+        <div class="note"><p class="note-title">Difficulty</p><p>The first provisioning produced only 279 accounts out of 500: the logon name (initial + last name) was not unique and namesakes overwrote each other. The fix: an <strong>employee ID</strong> as a stable identifier, as in an HR system. Identity is not based on a name.</p></div>
+      </section>
+
+      <section id="resilience" aria-labelledby="resilience-t">
+        <h2 id="resilience-t">Resilience and troubleshooting</h2>
+        <p>A second controller removes the single point of failure: multi-master replication verified, the PDC emulator role transferred and brought back, system state backup. The AD Recycle Bin is enabled, then a whole OU is deleted and recovered with a single command, without a reboot.</p>
+        <div class="shots">
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/replication.webp" aria-label="Enlarge the screenshot: Replication between DC01 and DC02: no failures."><img src="../../assets/img/labs/ad-iam-pam/replication.webp" alt="Replication between DC01 and DC02: no failures." width="682" height="306" loading="lazy" decoding="async"></a>
+          <figcaption>Replication between DC01 and DC02: no failures.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/corbeille.webp" aria-label="Enlarge the screenshot: After restoring from the AD Recycle Bin: the OU accounts are back."><img src="../../assets/img/labs/ad-iam-pam/corbeille.webp" alt="After restoring from the AD Recycle Bin: the OU accounts are back." width="1022" height="362" loading="lazy" decoding="async"></a>
+          <figcaption>After restoring from the AD Recycle Bin: the OU accounts are back.</figcaption>
+        </figure>
+      </div>
+        <p>A “saboteur” script then causes ten failures, diagnosed blind in the order time, DNS, services, permissions: Netlogon stopped, SRV record deleted, DNS repointed outside, broken GPO filtering, invalid time source, firewall rule blocking LDAP.</p>
+        <div class="note"><p class="note-title">Takeaway</p><p>Most Active Directory failures are DNS failures in disguise. And you must test the port, not just ping.</p></div>
+      </section>
+
+      <section id="securite" aria-labelledby="securite-t">
+        <h2 id="securite-t">Active Directory security</h2>
+        <p>Attack surface audit: search for Kerberoastable and AS-REP roastable accounts. No domain admin has an SPN.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/aucun-privilegie.webp" aria-label="Enlarge the screenshot: The search for Domain Admins with an SPN returns nothing: no privileged account is Kerberoastable."><img src="../../assets/img/labs/ad-iam-pam/aucun-privilegie.webp" alt="The search for Domain Admins with an SPN returns nothing: no privileged account is Kerberoastable." width="1002" height="80" loading="lazy" decoding="async"></a>
+          <figcaption>The search for Domain Admins with an SPN returns nothing: no privileged account is Kerberoastable.</figcaption>
+        </figure>
+        <p>Protections deployed: <strong>LAPS</strong> for a unique, rotating local admin password on each machine, a <strong>gMSA</strong> whose 240-character password is managed by the directory, SMBv1 and the print spooler disabled on the controller.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/gmsa.webp" aria-label="Enlarge the screenshot: Creating the group managed service account (gMSA)."><img src="../../assets/img/labs/ad-iam-pam/gmsa.webp" alt="Creating the group managed service account (gMSA)." width="1007" height="100" loading="lazy" decoding="async"></a>
+          <figcaption>Creating the group managed service account (gMSA).</figcaption>
+        </figure>
+        <p>BloodHound was deployed to map attack paths. Its collection was blocked by mandatory LDAP signing, then by the Kerberos clock tolerance: two controls showing that the domain is properly hardened.</p>
+      </section>
+
+      <section id="iam-pam" aria-labelledby="iam-pam-t">
+        <h2 id="iam-pam-t">IAM with Keycloak, PAM with Vault</h2>
+        <p>Keycloak acts as the OpenID Connect provider: client application, decoded tokens (a JWT is signed, not encrypted: never put sensitive data in it), comparison of the <code>id_token</code> and the <code>access_token</code>, then federation with AD through a read-only service account. Mandatory LDAP signing required a certificate authority to switch to LDAPS.</p>
+        <p>With HashiCorp Vault, PAM relies on <strong>dynamic secrets</strong>: instead of storing a password, Vault creates a PostgreSQL account on demand, with a lifetime, and destroys it on revocation.</p>
+        <div class="shots">
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/vault-dynamique.webp" aria-label="Enlarge the screenshot: Vault generates a PostgreSQL credential valid for 1 hour."><img src="../../assets/img/labs/ad-iam-pam/vault-dynamique.webp" alt="Vault generates a PostgreSQL credential valid for 1 hour." width="657" height="200" loading="lazy" decoding="async"></a>
+          <figcaption>Vault generates a PostgreSQL credential valid for 1 hour.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/vault-revocation.webp" aria-label="Enlarge the screenshot: After revocation, the account no longer exists in PostgreSQL."><img src="../../assets/img/labs/ad-iam-pam/vault-revocation.webp" alt="After revocation, the account no longer exists in PostgreSQL." width="677" height="141" loading="lazy" decoding="async"></a>
+          <figcaption>After revocation, the account no longer exists in PostgreSQL.</figcaption>
+        </figure>
+      </div>
+        <p>A Vault policy restricts access by path, and the application authenticates with a single-use credential.</p>
+      </section>
+
+      <section id="cycle-de-vie" aria-labelledby="cycle-de-vie-t">
+        <h2 id="cycle-de-vie-t">Azure and the full lifecycle</h2>
+        <p>On Azure: RBAC roles assigned at the resource group level, Key Vault read through a managed identity (the cloud equivalent of a gMSA), a <em>break-glass</em> emergency account, an account audit, then deletion of the resources.</p>
+        <p>The capstone project ties all the pieces together: an HR file drives account creation, transfers and deactivation. The synchronization is first run as a dry run, then executed and verified.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/jml-sync.webp" aria-label="Enlarge the screenshot: After synchronization: the joiner is created, the mover has changed department, the leaver is disabled."><img src="../../assets/img/labs/ad-iam-pam/jml-sync.webp" alt="After synchronization: the joiner is created, the mover has changed department, the leaver is disabled." width="1600" height="430" loading="lazy" decoding="async"></a>
+          <figcaption>After synchronization: the joiner is created, the mover has changed department, the leaver is disabled.</figcaption>
+        </figure>
+        <p>The <strong>safeguard</strong>: given a corrupted export marking 60% of accounts as leavers, the script refuses to continue and no account is disabled.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/ad-iam-pam/garde-fou.webp" aria-label="Enlarge the screenshot: The safeguard blocks the synchronization: 299 leavers out of 498 accounts, the export must be checked."><img src="../../assets/img/labs/ad-iam-pam/garde-fou.webp" alt="The safeguard blocks the synchronization: 299 leavers out of 498 accounts, the export must be checked." width="1195" height="472" loading="lazy" decoding="async"></a>
+          <figcaption>The safeguard blocks the synchronization: 299 leavers out of 498 accounts, the export must be checked.</figcaption>
+        </figure>
+      </section>
+
+      <section id="audit" aria-labelledby="audit-t">
+        <h2 id="audit-t">Final audit</h2>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Indicator</th><th scope="col">Value</th><th scope="col">Reading</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Active accounts</th><td>497</td><td>Provisioned population</td></tr>
+          <tr><th scope="row">Domain Admins with an SPN</th><td><strong>0</strong></td><td>No Kerberoastable privileged account</td></tr>
+          <tr><th scope="row">Kerberoastable accounts</th><td>0</td><td>Clean attack surface</td></tr>
+          <tr><th scope="row">Passwords that never expire</th><td>0</td><td>Compliant</td></tr>
+          <tr><th scope="row">Accounts without an employee ID</th><td>0</td><td>All linked to the HR source</td></tr>
+          <tr><th scope="row">Managed service accounts</th><td>1</td><td>Service account with no exploitable secret</td></tr>
+          <tr><th scope="row">Domain controllers</th><td>2</td><td>Active redundancy</td></tr>
+        </tbody>
+      </table></div>
+        <h3>Lessons</h3>
+        <ul>
+          <li>Identity is not based on a name: a stable identifier is essential.</li>
+          <li>The best secret management is having no secret at all: gMSA, managed identity and dynamic secrets all rely on this principle.</li>
+          <li>A safeguard that refuses to act on an abnormal export is what separates a safe tool from a dangerous script.</li>
+          <li>A gap in the numbers is not necessarily an anomaly: there are many “dormant” accounts because accounts created by script have never signed in.</li>
+        </ul>
+      </section>
+
+      <nav class="lab-pager" aria-label="Other labs">
+        <a class="prev" href="identite-hybride.html"><span>Previous lab</span><strong>AD + Okta + Microsoft Sentinel</strong></a>
+        <a class="next" href="entra-id-iam.html"><span>Next lab</span><strong>Azure Entra ID: identities, RBAC and MFA</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© <span id="year">2026</span> Komla André ZAMI</p>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script src="../../assets/js/main.js" defer></script>
+</body>
+</html>

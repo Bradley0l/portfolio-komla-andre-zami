@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Azure Entra ID : identités, RBAC et MFA — Lab de Komla André ZAMI</title>
+  <meta name="description" content="Identités cloud avec Microsoft Entra ID : utilisateurs et groupes, RBAC par resource group, MFA par Security Defaults et tests de moindre privilège.">
+  <meta name="author" content="Komla André ZAMI">
+  <meta property="og:title" content="Azure Entra ID : identités, RBAC et MFA — Komla André ZAMI">
+  <meta property="og:description" content="Identités cloud avec Microsoft Entra ID : utilisateurs et groupes, RBAC par resource group, MFA par Security Defaults et tests de moindre privilège.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235FD4C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="alternate" hreflang="fr" href="entra-id-iam.html">
+  <link rel="alternate" hreflang="en" href="../en/labs/entra-id-iam.html">
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="Navigation principale">
+    <a class="brand" href="../index.html" aria-label="Komla André ZAMI, accueil">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Komla André ZAMI</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a class="active" aria-current="true" href="../index.html#labs">Labs</a></li>
+      <li><a href="../index.html#experience">Expérience</a></li>
+      <li><a href="../index.html#competences">Compétences</a></li>
+      <li><a href="../index.html#certifications">Certifications</a></li>
+      <li><a href="../index.html#formation">Formation</a></li>
+      <li><a href="../index.html#sites">Sites</a></li>
+      <li><a class="nav-cta" href="../index.html#contact">Contact</a></li>
+    </ul>
+    <div class="lang-switch" data-active="fr" role="group" aria-label="Langue du site">
+      <svg class="lang-globe" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      <span class="lang-track">
+        <span class="lang-thumb" aria-hidden="true"></span>
+        <span class="lang-opt" aria-current="true">FR</span>
+        <a class="lang-opt" href="../en/labs/entra-id-iam.html" hreflang="en" lang="en" aria-label="English version">EN</a>
+      </span>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Ouvrir le menu">
+      <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </nav>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main id="main">
+  <section id="top" class="lab-hero container" aria-labelledby="lab-title">
+    <a class="back-link" href="../index.html#labs" data-intro="0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>Tous les labs</a>
+    <p class="meta" data-intro="1">Lab 3 sur 8, identité cloud, 2026</p>
+    <h1 id="lab-title" data-intro="2">Azure Entra ID&nbsp;: identités, RBAC et MFA</h1>
+    <p class="lead" data-intro="3">Le pont entre mon expérience Active Directory on-premise et la gestion des identités cloud avec Microsoft Entra ID, pour l'entreprise fictive ZAMI Secure Technologies. C'est la couche identité de l'architecture Zero Trust.</p>
+    <div class="actions" data-intro="4">
+      <p class="private-note"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Repo GitHub privé&nbsp;: les captures et la documentation sont sur cette page</p>
+    </div>
+    <dl class="lab-facts" data-intro="5">
+      <div><dt>Annuaire</dt><dd>Microsoft Entra ID (Free)</dd></div>
+      <div><dt>Identités</dt><dd>5 utilisateurs, 5 groupes</dd></div>
+      <div><dt>Autorisation</dt><dd>Azure RBAC par resource group</dd></div>
+      <div><dt>MFA</dt><dd>Security Defaults</dd></div>
+    </dl>
+  </section>
+
+  <div class="lab-layout container">
+    <nav class="lab-toc" aria-label="Sommaire du lab">
+      <p class="lab-toc-title">Sommaire</p>
+      <ol>
+          <li><a href="#ad-entra">De AD DS à Entra ID</a></li>
+          <li><a href="#modele">Modèle d'accès</a></li>
+          <li><a href="#rbac">Matrice RBAC</a></li>
+          <li><a href="#mfa">MFA</a></li>
+          <li><a href="#tests">Tests de validation</a></li>
+          <li><a href="#lecons">Leçons</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="ad-entra" aria-labelledby="ad-entra-t">
+        <h2 id="ad-entra-t">De AD DS à Entra ID</h2>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Active Directory (on-premise)</th><th scope="col">Entra ID / Azure</th><th scope="col">Dans ce lab</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Domaine, OU</th><td>Tenant, Administrative Units</td><td>Tenant de l'entreprise fictive</td></tr>
+          <tr><th scope="row">Utilisateurs et groupes de sécurité</th><td>Users et Security Groups</td><td>5 utilisateurs, 5 groupes <code>SEC-*</code></td></tr>
+          <tr><th scope="row">GPO</th><td>Conditional Access, Security Defaults</td><td>Security Defaults (MFA)</td></tr>
+          <tr><th scope="row">Délégation, Domain Admins</th><td>Azure RBAC, rôles Entra (PIM)</td><td>Contributor ou Reader par resource group</td></tr>
+          <tr><th scope="row">Kerberos, NTLM</th><td>OAuth 2.0, OpenID Connect, SAML</td><td>Connexion au portail avec MFA</td></tr>
+          <tr><th scope="row">Comptes de service, SPN</th><td>Identités managées</td><td>Voir le lab <a href="key-vault.html">Azure Key Vault</a></td></tr>
+        </tbody>
+      </table></div>
+      </section>
+
+      <section id="modele" aria-labelledby="modele-t">
+        <h2 id="modele-t">Modèle d'accès</h2>
+        <p>Les permissions sont attribuées aux <strong>groupes</strong>, jamais directement aux utilisateurs, et toujours au <strong>scope le plus réduit</strong>&nbsp;: le resource group, pas l'abonnement.</p>
+        <pre role="img" aria-label="Les utilisateurs sont membres de groupes SEC, qui reçoivent des rôles Azure RBAC sur trois resource groups : DEV, PROD et SECURITY."><code>UTILISATEURS ──► GROUPES (SEC-*) ──► AZURE RBAC (scope = resource group)
+                                              │
+                          ┌───────────────────┼───────────────────┐
+                       RG-DEV              RG-PROD          RG-SECURITY</code></pre>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Utilisateur</th><th scope="col">Groupe</th><th scope="col">Fonction</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Alice</th><td><code>SEC-Developers</code></td><td>Développeuse</td></tr>
+          <tr><th scope="row">Nathan</th><td><code>SEC-IT-Admins</code></td><td>Administrateur IT</td></tr>
+          <tr><th scope="row">André</th><td><code>SEC-Security</code></td><td>Administrateur sécurité</td></tr>
+          <tr><th scope="row">Karim</th><td><code>SEC-HR</code></td><td>Ressources humaines</td></tr>
+          <tr><th scope="row">Sarah</th><td><code>SEC-Employees</code></td><td>Employée</td></tr>
+        </tbody>
+      </table></div>
+        <div class="shots">
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../assets/img/labs/entra-id-iam/utilisateurs.webp" aria-label="Agrandir la capture : Les utilisateurs de l'entreprise fictive dans Entra ID."><img src="../assets/img/labs/entra-id-iam/utilisateurs.webp" alt="Les utilisateurs de l'entreprise fictive dans Entra ID." width="1600" height="776" loading="lazy" decoding="async"></a>
+          <figcaption>Les utilisateurs de l'entreprise fictive dans Entra ID.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../assets/img/labs/entra-id-iam/groupes.webp" aria-label="Agrandir la capture : Les 5 groupes de sécurité SEC-*."><img src="../assets/img/labs/entra-id-iam/groupes.webp" alt="Les 5 groupes de sécurité SEC-*." width="1600" height="763" loading="lazy" decoding="async"></a>
+          <figcaption>Les 5 groupes de sécurité SEC-*.</figcaption>
+        </figure>
+      </div>
+      </section>
+
+      <section id="rbac" aria-labelledby="rbac-t">
+        <h2 id="rbac-t">Matrice RBAC et décisions</h2>
+        <p>Trois resource groups séparent les environnements et servent de frontière RBAC.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../assets/img/labs/entra-id-iam/resource-groups.webp" aria-label="Agrandir la capture : RG-DEV, RG-PROD et RG-SECURITY."><img src="../assets/img/labs/entra-id-iam/resource-groups.webp" alt="RG-DEV, RG-PROD et RG-SECURITY." width="1600" height="778" loading="lazy" decoding="async"></a>
+          <figcaption>RG-DEV, RG-PROD et RG-SECURITY.</figcaption>
+        </figure>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Groupe</th><th scope="col">RG-DEV</th><th scope="col">RG-PROD</th><th scope="col">RG-SECURITY</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>SEC-Developers</code></th><td><strong>Contributor</strong></td><td>Aucun</td><td>Aucun</td></tr>
+          <tr><th scope="row"><code>SEC-IT-Admins</code></th><td><strong>Contributor</strong></td><td><strong>Contributor</strong></td><td>Reader</td></tr>
+          <tr><th scope="row"><code>SEC-Security</code></th><td>Reader</td><td>Reader</td><td><strong>Contributor</strong></td></tr>
+          <tr><th scope="row"><code>SEC-HR</code></th><td>Aucun</td><td>Aucun</td><td>Aucun</td></tr>
+          <tr><th scope="row"><code>SEC-Employees</code></th><td>Aucun</td><td>Aucun</td><td>Aucun</td></tr>
+        </tbody>
+      </table></div>
+        <h3>Exercice d'architecte&nbsp;: décisions d'accès</h3>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Demande</th><th scope="col">Décision</th><th scope="col">Justification</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Développeuse vers la base de production</th><td>Refusé</td><td>Un développeur travaille sur DEV&nbsp;; la production est réservée aux opérations.</td></tr>
+          <tr><th scope="row">Admin IT vers la production depuis Internet</th><td>Refusé</td><td>Pas de RDP ni de SSH exposé&nbsp;: administration par Bastion, VPN ou PAM.</td></tr>
+          <tr><th scope="row">Équipe sécurité vers les journaux</th><td>Autorisé en lecture</td><td>Reader sur DEV et PROD, gestion de RG-SECURITY, sans modifier les applications.</td></tr>
+        </tbody>
+      </table></div>
+        <div class="note"><p class="note-title">À savoir</p><p>Le rôle Contributor générique n'apparaît pas dans l'onglet des rôles de fonction de travail, mais dans celui des <strong>rôles d'administrateur privilégié</strong>.</p></div>
+      </section>
+
+      <section id="mfa" aria-labelledby="mfa-t">
+        <h2 id="mfa-t">MFA avec les Security Defaults</h2>
+        <p>Le tenant étant en Entra ID Free, l'accès conditionnel n'est pas disponible. Les <strong>Security Defaults</strong> sont activés&nbsp;: inscription MFA obligatoire pour tous, MFA renforcée pour les rôles d'administration et blocage de l'authentification héritée (IMAP, POP3, SMTP).</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../assets/img/labs/entra-id-iam/security-defaults.webp" aria-label="Agrandir la capture : Security Defaults activés sur le tenant."><img src="../assets/img/labs/entra-id-iam/security-defaults.webp" alt="Security Defaults activés sur le tenant." width="1600" height="767" loading="lazy" decoding="async"></a>
+          <figcaption>Security Defaults activés sur le tenant.</figcaption>
+        </figure>
+      </section>
+
+      <section id="tests" aria-labelledby="tests-t">
+        <h2 id="tests-t">Tests de validation</h2>
+        <p><strong>Moindre privilège</strong>&nbsp;: connectée en navigation privée, la développeuse ne voit que RG-DEV. <strong>MFA</strong>&nbsp;: à la première connexion, l'utilisateur est bloqué tant qu'il n'a pas enregistré Microsoft Authenticator.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../assets/img/labs/entra-id-iam/alice-rg-dev.webp" aria-label="Agrandir la capture : La développeuse ne voit que RG-DEV : RG-PROD et RG-SECURITY sont invisibles."><img src="../assets/img/labs/entra-id-iam/alice-rg-dev.webp" alt="La développeuse ne voit que RG-DEV : RG-PROD et RG-SECURITY sont invisibles." width="1600" height="770" loading="lazy" decoding="async"></a>
+          <figcaption>La développeuse ne voit que RG-DEV&nbsp;: RG-PROD et RG-SECURITY sont invisibles.</figcaption>
+        </figure>
+        <div class="shots">
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../assets/img/labs/entra-id-iam/mfa-karim.webp" aria-label="Agrandir la capture : Première connexion : le compte doit être sécurisé."><img src="../assets/img/labs/entra-id-iam/mfa-karim.webp" alt="Première connexion : le compte doit être sécurisé." width="1600" height="850" loading="lazy" decoding="async"></a>
+          <figcaption>Première connexion&nbsp;: le compte doit être sécurisé.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../assets/img/labs/entra-id-iam/mfa-authenticator.webp" aria-label="Agrandir la capture : Inscription obligatoire de Microsoft Authenticator."><img src="../assets/img/labs/entra-id-iam/mfa-authenticator.webp" alt="Inscription obligatoire de Microsoft Authenticator." width="1600" height="848" loading="lazy" decoding="async"></a>
+          <figcaption>Inscription obligatoire de Microsoft Authenticator.</figcaption>
+        </figure>
+      </div>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Test</th><th scope="col">Attendu</th><th scope="col">Résultat</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">La développeuse voit RG-DEV</th><td>Oui</td><td>Conforme</td></tr>
+          <tr><th scope="row">Elle voit RG-PROD ou RG-SECURITY</th><td>Non</td><td>Conforme</td></tr>
+          <tr><th scope="row">Inscription MFA forcée à la connexion</th><td>Oui</td><td>Conforme</td></tr>
+        </tbody>
+      </table></div>
+      </section>
+
+      <section id="lecons" aria-labelledby="lecons-t">
+        <h2 id="lecons-t">Ce que j'ai appris</h2>
+        <ul>
+          <li>Azure RBAC et rôles Entra ID sont deux systèmes distincts&nbsp;: le premier donne accès aux ressources (VM, stockage, Key Vault), le second à l'annuaire.</li>
+          <li>Un rôle Contributor sur un resource group ne donne aucun droit ailleurs&nbsp;: le scope fait partie de la sécurité.</li>
+          <li>Les identités appartiennent au tenant, pas à l'abonnement&nbsp;: annuler un abonnement ne supprime ni les utilisateurs ni les groupes.</li>
+        </ul>
+        <h3>Prochaines étapes (Entra ID P1/P2)</h3>
+        <ul>
+          <li>Accès conditionnel avec MFA résistante au phishing (FIDO2) pour les rôles privilégiés.</li>
+          <li>PIM&nbsp;: rôles d'administration éligibles en juste-à-temps, avec MFA, justification et durée limitée.</li>
+          <li>Identité managée pour les applications, réalisée dans le lab <a href="key-vault.html">Azure Key Vault</a>.</li>
+        </ul>
+      </section>
+
+      <nav class="lab-pager" aria-label="Autres labs">
+        <a class="prev" href="ad-iam-pam.html"><span>Lab précédent</span><strong>Lab Sécurité Hybride Enterprise — AD, IAM &amp; PAM</strong></a>
+        <a class="next" href="zero-trust-azure.html"><span>Lab suivant</span><strong>Zero Trust Enterprise&nbsp;: réseau sécurisé sur Azure</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© <span id="year">2026</span> Komla André ZAMI</p>
+    <a href="#top">Haut de page</a>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

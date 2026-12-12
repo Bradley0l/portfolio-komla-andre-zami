@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Azure Key Vault: no secrets in the code — Lab by Komla André ZAMI</title>
+  <meta name="description" content="Secrets management with Azure Key Vault and a managed identity: vault in RBAC mode, separate roles, a Python application with no secret in its code.">
+  <meta name="author" content="Komla André ZAMI">
+  <meta property="og:title" content="Azure Key Vault: no secrets in the code — Komla André ZAMI">
+  <meta property="og:description" content="Secrets management with Azure Key Vault and a managed identity: vault in RBAC mode, separate roles, a Python application with no secret in its code.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235FD4C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="alternate" hreflang="fr" href="../../labs/key-vault.html">
+  <link rel="alternate" hreflang="en" href="key-vault.html">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="Main navigation">
+    <a class="brand" href="../index.html" aria-label="Komla André ZAMI, home">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Komla André ZAMI</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a class="active" aria-current="true" href="../index.html#labs">Labs</a></li>
+      <li><a href="../index.html#experience">Experience</a></li>
+      <li><a href="../index.html#competences">Skills</a></li>
+      <li><a href="../index.html#certifications">Certifications</a></li>
+      <li><a href="../index.html#formation">Education</a></li>
+      <li><a href="../index.html#sites">Websites</a></li>
+      <li><a class="nav-cta" href="../index.html#contact">Contact</a></li>
+    </ul>
+    <div class="lang-switch" data-active="en" role="group" aria-label="Site language">
+      <svg class="lang-globe" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      <span class="lang-track">
+        <span class="lang-thumb" aria-hidden="true"></span>
+        <a class="lang-opt" href="../../labs/key-vault.html" hreflang="fr" lang="fr" aria-label="Version française">FR</a>
+        <span class="lang-opt" aria-current="true">EN</span>
+      </span>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+      <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </nav>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main id="main">
+  <section id="top" class="lab-hero container" aria-labelledby="lab-title">
+    <a class="back-link" href="../index.html#labs" data-intro="0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>All labs</a>
+    <p class="meta" data-intro="1">Lab 5 of 8, secrets management, 2026</p>
+    <h1 id="lab-title" data-intro="2">Azure Key Vault: no secrets in the code</h1>
+    <p class="lead" data-intro="3">An application must never store its secrets in Git, a <code>.env</code> file, the code or a Dockerfile. Here, it reads them from Azure Key Vault through an Azure identity, with no password to manage.</p>
+    <div class="actions" data-intro="4">
+      <p class="private-note"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Private GitHub repo: the screenshots and write-up are on this page</p>
+    </div>
+    <dl class="lab-facts" data-intro="5">
+      <div><dt>Vault</dt><dd>Azure Key Vault, RBAC mode</dd></div>
+      <div><dt>Identity</dt><dd>Managed identity</dd></div>
+      <div><dt>Roles</dt><dd>Secrets Officer, Secrets User</dd></div>
+      <div><dt>Application</dt><dd>Python, DefaultAzureCredential</dd></div>
+    </dl>
+  </section>
+
+  <div class="lab-layout container">
+    <nav class="lab-toc" aria-label="Lab contents">
+      <p class="lab-toc-title">Contents</p>
+      <ol>
+          <li><a href="#principe">Principle</a></li>
+          <li><a href="#comparaison">Comparison</a></li>
+          <li><a href="#deploiement">Resources and roles</a></li>
+          <li><a href="#application">Application</a></li>
+          <li><a href="#lecons">Lessons</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="principe" aria-labelledby="principe-t">
+        <h2 id="principe-t">The problem and the solution</h2>
+        <pre><code># Wrong: the secret ends up in Git, Docker images, logs...
+DB_PASSWORD = "..."</code></pre>
+        <p>The application only knows the vault's <strong>name</strong>. It gets a token from Entra ID, then reads its secrets: no password is stored anywhere in the application.</p>
+        <pre role="img" aria-label="The application uses its managed identity to get an OAuth token from Microsoft Entra ID, then reads the DB-PASSWORD, API-KEY and JWT-SECRET secrets from Azure Key Vault, protected by RBAC."><code>Application ──► Managed identity ──► Microsoft Entra ID (OAuth token)
+                                          │
+                                          ▼
+                                   Azure Key Vault (RBAC)
+                                          │
+                                          ▼
+                          DB-PASSWORD, API-KEY, JWT-SECRET</code></pre>
+      </section>
+
+      <section id="comparaison" aria-labelledby="comparaison-t">
+        <h2 id="comparaison-t">Comparing approaches</h2>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Approach</th><th scope="col">Risk</th><th scope="col">Why</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Secret hard-coded in the code</th><td>Critical</td><td>Visible forever in the Git history, copied into every build</td></tr>
+          <tr><th scope="row"><code>.env</code> file</th><td>High</td><td>Easily committed by mistake, readable by any process on the machine</td></tr>
+          <tr><th scope="row">Dockerfile (<code>ENV</code>)</th><td>High</td><td>Written into the image layers, readable with <code>docker history</code></td></tr>
+          <tr><th scope="row">GitHub Secret</th><td>Medium</td><td>Fine for CI/CD, but a static secret to rotate by hand</td></tr>
+          <tr><th scope="row">HashiCorp Vault</th><td>Low</td><td>Centralized and audited, but the application still has to authenticate</td></tr>
+          <tr><th scope="row"><strong>Key Vault and managed identity</strong></th><td><strong>Very low</strong></td><td>No credential to manage, fine-grained RBAC, logging, central rotation</td></tr>
+        </tbody>
+      </table></div>
+      </section>
+
+      <section id="deploiement" aria-labelledby="deploiement-t">
+        <h2 id="deploiement-t">Resources and roles</h2>
+        <p>The vault is created in <strong>RBAC</strong> mode, which replaces the older <em>access policies</em>, with soft delete for 90 days. It holds three demo secrets: <code>DB-PASSWORD</code>, <code>API-KEY</code> and <code>JWT-SECRET</code>. The application has its own managed identity.</p>
+        <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Principal</th><th scope="col">Role</th><th scope="col">Reason</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Administrator</th><td>Key Vault Secrets Officer</td><td>Create and manage secrets</td></tr>
+          <tr><th scope="row">Managed identity <code>id-app-lab</code></th><td>Key Vault Secrets User</td><td>Read only: least privilege</td></tr>
+        </tbody>
+      </table></div>
+        <pre><code>az keyvault create --name $KEYVAULT_NAME --resource-group $RESOURCE_GROUP --location $LOCATION --enable-rbac-authorization true
+az role assignment create --assignee $MY_USER_ID --role "Key Vault Secrets Officer" --scope $KV_ID
+az identity create --name $IDENTITY_NAME --resource-group $RESOURCE_GROUP
+az role assignment create --assignee $PRINCIPAL_ID --role "Key Vault Secrets User" --scope $KV_ID</code></pre>
+      </section>
+
+      <section id="application" aria-labelledby="application-t">
+        <h2 id="application-t">An application with no secrets</h2>
+        <p>The Python application uses <code>DefaultAzureCredential</code> and <code>SecretClient</code>, and only receives the vault name through the <code>KEYVAULT_NAME</code> variable.</p>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/key-vault/app-py.webp" aria-label="Enlarge the screenshot: The application code: DefaultAzureCredential and SecretClient, no secret in the code."><img src="../../assets/img/labs/key-vault/app-py.webp" alt="The application code: DefaultAzureCredential and SecretClient, no secret in the code." width="1600" height="696" loading="lazy" decoding="async"></a>
+          <figcaption>The application code: DefaultAzureCredential and SecretClient, no secret in the code.</figcaption>
+        </figure>
+        <figure class="shot reveal ">
+          <a class="shot-link" href="../../assets/img/labs/key-vault/app-run.webp" aria-label="Enlarge the screenshot: The three secrets are read from Key Vault (values masked in this screenshot)."><img src="../../assets/img/labs/key-vault/app-run.webp" alt="The three secrets are read from Key Vault (values masked in this screenshot)." width="1147" height="301" loading="lazy" decoding="async"></a>
+          <figcaption>The three secrets are read from Key Vault (values masked in this screenshot).</figcaption>
+        </figure>
+        <div class="note"><p class="note-title">Good practice</p><p>The version run during the lab printed the demo values; the published version masks them, because a secret must never appear in logs.</p></div>
+      </section>
+
+      <section id="lecons" aria-labelledby="lecons-t">
+        <h2 id="lecons-t">What I learned</h2>
+        <ul>
+          <li><code>DefaultAzureCredential</code> tries several methods in turn: in Cloud Shell, the Azure CLI identity was used. Hosted on an App Service or a VM with the managed identity attached, the same code will use it unchanged.</li>
+          <li>Separate roles: Secrets Officer for the human who administers, read-only Secrets User for the application.</li>
+          <li>RBAC assignments take a few seconds to propagate.</li>
+        </ul>
+        <h3>Next steps</h3>
+        <ul>
+          <li>Attach the managed identity to an App Service and run the application from Azure.</li>
+          <li>Enable purge protection, a private endpoint, and disable public network access to the vault.</li>
+          <li>Send the vault access logs to Log Analytics and Sentinel.</li>
+        </ul>
+      </section>
+
+      <nav class="lab-pager" aria-label="Other labs">
+        <a class="prev" href="zero-trust-azure.html"><span>Previous lab</span><strong>Zero Trust Enterprise: secure network on Azure</strong></a>
+        <a class="next" href="devsecops.html"><span>Next lab</span><strong>DevSecOps pipeline with GitHub Actions</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© <span id="year">2026</span> Komla André ZAMI</p>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script src="../../assets/js/main.js" defer></script>
+</body>
+</html>
