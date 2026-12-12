@@ -126,8 +126,8 @@
           <li><span><span class="badge badge-done">Done</span></span><span><strong>Okta integration</strong>: AD agent, import, delegated authentication.</span></li>
           <li><span><span class="badge badge-done">Done</span></span><span><strong>OIDC SSO</strong>: Flask app protected by Okta, access restricted to <code>GG_IT</code>.</span></li>
           <li><span><span class="badge badge-done">Done</span></span><span><strong>JML lifecycle</strong>: driven from AD, mirrored in Okta.</span></li>
-          <li><span><span class="badge">In progress</span></span><span><strong>Detection</strong>: AD logs collected and 3 KQL rules active; the Okta connector is still to be finalized.</span></li>
-          <li><span><span class="badge">In progress</span></span><span><strong>Hardening</strong>: remediations applied and MFA required; the final cleanup of test accounts remains.</span></li>
+          <li><span><span class="badge badge-done">Done</span></span><span><strong>Detection</strong>: AD and Okta logs collected in Sentinel, 3 KQL rules active and Okta rules enabled.</span></li>
+          <li><span><span class="badge badge-done">Done</span></span><span><strong>Hardening</strong>: remediations applied, MFA required and test accounts cleaned up.</span></li>
         </ol>
       </section>
 
@@ -246,7 +246,7 @@
       </div>
         <div class="note"><p class="note-title">Noise reduction</p><p>The first runs created 5 identical incidents for a single attack: the rule ran every 5 minutes but looked back over the last hour. Fix: align the lookback window with the frequency (5 min / 5 min). In production: NRT rules or alert grouping.</p></div>
         <div class="note"><p class="note-title">KQL tip</p><p>The fields specific to event 4769 (encryption type, SPN) were not parsed into columns. They are extracted directly from the raw XML in <code>EventData</code> with <code>extract()</code>.</p></div>
-        <p>The Okta connector for Sentinel is configured, but its deployment currently fails on the Azure side (502/504 gateway error, not a configuration error). It remains to be relaunched to also cover the cloud identity plane.</p>
+        <p>The Okta connector for Sentinel also covers the cloud identity plane. Its first deployment failed on the Azure side (502/504 gateway error, not a configuration error); relaunched, it now works, and the Okta rules (including MFA fatigue detection) are enabled.</p>
       </section>
 
       <section id="durcissement" aria-labelledby="durcissement-t">
@@ -264,7 +264,7 @@
           <a class="shot-link" href="../../assets/img/labs/identite-hybride/durcissement.webp" aria-label="Enlarge the screenshot: Hardening applied: account lockout (5) and AES encryption (24)."><img src="../../assets/img/labs/identite-hybride/durcissement.webp" alt="Hardening applied: account lockout (5) and AES encryption (24)." width="1600" height="295" loading="lazy" decoding="async"></a>
           <figcaption>Hardening applied: account lockout (5) and AES encryption (24).</figcaption>
         </figure>
-        <p>Okta MFA is back to required, which closes the last lab shortcut. The final cleanup of test accounts remains.</p>
+        <p>Okta MFA is back to required, which closes the last lab shortcut, and the test accounts (including <code>svc-sql</code>) have been cleaned up.</p>
       </section>
 
       <section id="decisions" aria-labelledby="decisions-t">

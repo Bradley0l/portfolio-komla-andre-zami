@@ -126,8 +126,8 @@
           <li><span><span class="badge badge-done">Fait</span></span><span><strong>Intégration Okta</strong>&nbsp;: agent AD, import, délégation d'authentification.</span></li>
           <li><span><span class="badge badge-done">Fait</span></span><span><strong>SSO OIDC</strong>&nbsp;: application Flask protégée par Okta, accès réservé à <code>GG_IT</code>.</span></li>
           <li><span><span class="badge badge-done">Fait</span></span><span><strong>Cycle de vie JML</strong>&nbsp;: piloté depuis l'AD, reflété dans Okta.</span></li>
-          <li><span><span class="badge">En cours</span></span><span><strong>Détection</strong>&nbsp;: journaux AD collectés et 3 règles KQL actives&nbsp;; le connecteur Okta reste à finaliser.</span></li>
-          <li><span><span class="badge">En cours</span></span><span><strong>Durcissement</strong>&nbsp;: remédiations appliquées et MFA obligatoire&nbsp;; reste le nettoyage final des comptes de test.</span></li>
+          <li><span><span class="badge badge-done">Fait</span></span><span><strong>Détection</strong>&nbsp;: journaux AD et Okta collectés dans Sentinel, 3 règles KQL actives et règles Okta activées.</span></li>
+          <li><span><span class="badge badge-done">Fait</span></span><span><strong>Durcissement</strong>&nbsp;: remédiations appliquées, MFA obligatoire et comptes de test nettoyés.</span></li>
         </ol>
       </section>
 
@@ -246,7 +246,7 @@
       </div>
         <div class="note"><p class="note-title">Réduction du bruit</p><p>Les premières exécutions créaient 5 incidents identiques pour une seule attaque&nbsp;: la règle tournait toutes les 5 minutes mais analysait la dernière heure. Correctif&nbsp;: aligner la fenêtre d'analyse sur la fréquence (5 min / 5 min). En production&nbsp;: règles NRT ou regroupement des alertes.</p></div>
         <div class="note"><p class="note-title">Astuce KQL</p><p>Les champs propres à l'événement 4769 (type de chiffrement, SPN) n'étaient pas parsés en colonnes. Ils sont extraits directement du XML brut de <code>EventData</code> avec <code>extract()</code>.</p></div>
-        <p>Le connecteur Okta pour Sentinel est configuré, mais son déploiement échoue pour l'instant côté Azure (erreur de passerelle 502/504, pas une erreur de configuration). Il reste à relancer pour couvrir aussi le plan d'identité cloud.</p>
+        <p>Le connecteur Okta pour Sentinel couvre aussi le plan d'identité cloud. Son premier déploiement échouait côté Azure (erreur de passerelle 502/504, pas une erreur de configuration)&nbsp;; relancé, il fonctionne, et les règles Okta (dont la détection de MFA fatigue) sont activées.</p>
       </section>
 
       <section id="durcissement" aria-labelledby="durcissement-t">
@@ -264,7 +264,7 @@
           <a class="shot-link" href="../assets/img/labs/identite-hybride/durcissement.webp" aria-label="Agrandir la capture : Durcissement appliqué : verrouillage de compte (5) et chiffrement AES (24)."><img src="../assets/img/labs/identite-hybride/durcissement.webp" alt="Durcissement appliqué : verrouillage de compte (5) et chiffrement AES (24)." width="1600" height="295" loading="lazy" decoding="async"></a>
           <figcaption>Durcissement appliqué&nbsp;: verrouillage de compte (5) et chiffrement AES (24).</figcaption>
         </figure>
-        <p>La MFA Okta est repassée en obligatoire, ce qui referme le dernier raccourci de lab. Reste le nettoyage final des comptes de test.</p>
+        <p>La MFA Okta est repassée en obligatoire, ce qui referme le dernier raccourci de lab, et les comptes de test (dont <code>svc-sql</code>) ont été nettoyés.</p>
       </section>
 
       <section id="decisions" aria-labelledby="decisions-t">
