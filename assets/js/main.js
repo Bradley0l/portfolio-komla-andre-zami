@@ -259,12 +259,17 @@
       ctx.globalAlpha = 1;
     };
 
+    // Économie : rien n'est dessiné sous une fenêtre ouverte (son fond flouté serait recalculé à chaque image),
+    // et 30 images par seconde suffisent sur écran tactile (mouvement lent, batterie du téléphone).
+    var coarse = window.matchMedia('(pointer: coarse)').matches;
     var frame = function (t) {
+      requestAnimationFrame(frame);
+      if (coarse && last && t - last < 30) return;
       var dt = Math.min(t - (last || t), 50);
       last = t;
+      if (document.querySelector('dialog[open]')) return;
       update(dt, t);
       draw(t);
-      requestAnimationFrame(frame);
     };
 
     resize();
@@ -684,124 +689,149 @@
   });
 
   // ---------- Bandes des labs et des certifications : défilement automatique en boucle ----------
-  // Deux copies de la série suivent l'originale et la bande tourne autour de la première copie : il reste
-  // près d'une série de marge dans chaque sens, on peut donc revenir en arrière au doigt sans buter sur le
-  // bord. Elle n'est recentrée (d'une série, sans changement visible) que quand personne ne la fait défiler :
-  // modifier scrollLeft pendant un glissé ou son élan, sur iPhone, casse le geste.
+  // La piste se déplace par transform (translate3d), pas par scrollLeft : sur iPhone, un conteneur défilant
+  // piloté à chaque image finit par s'afficher vide et y casse les gestes. Deux copies de la série suivent
+  // l'originale ; la position est prise modulo la largeur d'une série, la boucle est donc sans fin dans les
+  // deux sens. Doigt et souris : glisser avec élan ; molette horizontale ; boutons ; pause.
+  // Sans animation (réglage du système) ou sans JS : défilement natif, sans copie.
   each(document.querySelectorAll('[data-marquee]'), function (box) {
     var track = box.querySelector('.lab-track');
     var controls = box.nextElementSibling && box.nextElementSibling.classList.contains('marquee-controls') ? box.nextElementSibling : null;
     var toggle = controls && controls.querySelector('.marquee-toggle');
     var label = toggle && toggle.querySelector('span');
     var originals = Array.prototype.slice.call(track.children);
-    var auto = !reduce && originals.length > 1;
-    if (auto) {
-      // Copies masquées aux lecteurs d'écran et au clavier
-      for (var k = 0; k < 2; k++) originals.forEach(function (card) {
-        var c = card.cloneNode(true);
-        c.setAttribute('aria-hidden', 'true');
-        c.classList.add('is-clone');
-        each(c.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
-        each(c.querySelectorAll('a, button'), function (el) { el.setAttribute('tabindex', '-1'); });
-        track.appendChild(c);
+    var stepNative = function () { return originals.length > 1 ? originals[1].offsetLeft - originals[0].offsetLeft : 320; };
+    if (reduce || originals.length < 2) {
+      if (controls) each(controls.querySelectorAll('[data-step]'), function (btn) {
+        btn.addEventListener('click', function () { box.scrollBy({ left: +btn.getAttribute('data-step') * stepNative() }); });
       });
-      if (toggle) toggle.hidden = false;
+      return;
     }
-    var loopWidth = function () { return auto ? track.children[originals.length].offsetLeft - track.children[0].offsetLeft : 0; };
-    var stepWidth = function () { return originals.length > 1 ? originals[1].offsetLeft - originals[0].offsetLeft : 340; };
-    var pos = 0, last = 0, lastSet = -1, started = false, dirty = false;
-    var hover = false, focused = false, touching = false, dragging = false, userPaused = false, inView = true;
-    var resumeAt = 0, quietAt = 0;
-    var speed = 0.04; // pixels par milliseconde
+    // Copies masquées aux lecteurs d'écran et au clavier
+    for (var k = 0; k < 2; k++) originals.forEach(function (card) {
+      var c = card.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      c.classList.add('is-clone');
+      each(c.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
+      each(c.querySelectorAll('a, button'), function (el) { el.setAttribute('tabindex', '-1'); });
+      track.appendChild(c);
+    });
+    box.classList.add('is-looping');
+    if (toggle) toggle.hidden = false;
+
+    var lw = 1, sw = 1; // largeur d'une série, pas d'une carte (mesurés une fois, puis au redimensionnement)
+    var measure = function () {
+      lw = Math.max(1, track.children[originals.length].offsetLeft - track.children[0].offsetLeft);
+      sw = Math.max(1, originals[1].offsetLeft - originals[0].offsetLeft);
+    };
+    var mod = function (a, n) { return ((a % n) + n) % n; };
+    var pos = 0, vel = 0, tween = null, drag = null, moved = false;
+    var hover = false, focused = false, userPaused = false, inView = true, resumeAt = 0;
+    var running = false, last = 0, speed = 0.04; // pixels par milliseconde
+    var render = function () { track.style.setProperty('transform', 'translate3d(' + (-mod(pos, lw)).toFixed(2) + 'px,0,0)'); };
     var hold = function (ms) { resumeAt = Math.max(resumeAt, performance.now() + ms); };
-    var setLeft = function (x) { box.scrollLeft = x; pos = x; lastSet = box.scrollLeft; };
-    // Fenêtre [lo, lo + lw) au milieu de la zone défilable : même marge des deux côtés.
-    // Y ramener la position (décalage d'une série) ne change rien à l'écran.
-    var lowEdge = function (lw) { return Math.max(0, (box.scrollWidth - box.clientWidth - lw) / 2); };
-    var recenter = function (lw) {
-      var lo = lowEdge(lw), x = box.scrollLeft, y = x;
-      while (y < lo) y += lw;
-      while (y >= lo + lw) y -= lw;
-      if (y !== x) setLeft(y); else pos = x;
-    };
+    var autoOn = function (t) { return inView && !userPaused && !hover && !focused && !drag && t > resumeAt && !document.hidden; };
     var frame = function (t) {
-      var dt = Math.min(t - (last || t), 50);
+      var dt = Math.min(t - (last || t), 50), busy = false;
       last = t;
-      var lw = loopWidth();
-      if (lw) {
-        if (!started) { started = true; setLeft(lw); }
-        var free = !touching && !dragging && !focused && t > quietAt; // personne ne fait défiler la bande
-        if (!free) { pos = box.scrollLeft; dirty = true; }
-        else {
-          if (dirty) { dirty = false; recenter(lw); }
-          if (inView && !userPaused && !hover && t > resumeAt && !document.hidden) {
-            pos += speed * dt;
-            if (pos >= lowEdge(lw) + lw) pos -= lw;
-            setLeft(pos);
-          }
-        }
+      if (drag && drag.on) busy = true; // le doigt ou la souris mène
+      else if (tween) {
+        var p = Math.min(1, (t - tween.t0) / 480), e = 1 - Math.pow(1 - p, 3);
+        pos = tween.from + (tween.to - tween.from) * e; render(); busy = true;
+        if (p >= 1) tween = null;
+      } else if (Math.abs(vel) > 0.01) { // élan après un glissé
+        pos += vel * dt; vel *= Math.pow(0.95, dt / 16); render(); busy = true;
+      } else {
+        vel = 0;
+        if (autoOn(t)) { pos = mod(pos + speed * dt, lw); render(); busy = true; }
       }
-      requestAnimationFrame(frame);
+      // La boucle s'arrête quand la bande est hors de l'écran et immobile (relancée par wake)
+      if (busy || (inView && !document.hidden)) requestAnimationFrame(frame);
+      else { running = false; last = 0; }
     };
-    if (auto) requestAnimationFrame(frame);
-    if (hasIO) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }).observe(box);
-    // Défilement qui ne vient pas de la bande elle-même (doigt, élan, pavé tactile, boutons) : on attend la fin
-    box.addEventListener('scroll', function () {
-      if (Math.abs(box.scrollLeft - lastSet) > 1.5) { quietAt = performance.now() + 250; hold(1500); dirty = true; }
-    }, { passive: true });
+    var wake = function () { if (!running) { running = true; last = 0; requestAnimationFrame(frame); } };
+    var tweenTo = function (to) { vel = 0; tween = { from: pos, to: to, t0: performance.now() }; wake(); };
+
+    measure(); render(); wake();
+    window.addEventListener('resize', function () { measure(); render(); });
+    document.addEventListener('visibilitychange', wake);
+    if (hasIO) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; if (inView) wake(); }).observe(box);
     box.addEventListener('mouseenter', function () { hover = true; });
     box.addEventListener('mouseleave', function () { hover = false; });
-    // Pause au focus clavier ; pas au focus rendu par une fenêtre fermée à la souris (la bande resterait figée)
-    box.addEventListener('focusin', function (e) { try { focused = e.target.matches(':focus-visible'); } catch (_) { focused = true; } });
+    // Pause au focus clavier (pas au focus rendu par une fenêtre fermée à la souris) ; la carte qui reçoit
+    // le focus est amenée à l'écran, et le défilement que le navigateur tente de lui-même est annulé.
+    box.addEventListener('focusin', function (e) {
+      try { focused = e.target.matches(':focus-visible'); } catch (_) { focused = true; }
+      box.scrollLeft = 0;
+      if (!focused) return;
+      var i = originals.indexOf(e.target.closest('.lab-track > *'));
+      if (i < 0) return;
+      var r = originals[i].getBoundingClientRect(), b = box.getBoundingClientRect(), padL = parseFloat(getComputedStyle(box).paddingLeft) || 0;
+      if (r.left < b.left + padL || r.right > b.right - padL) tweenTo(pos + r.left - (b.left + padL));
+    });
     box.addEventListener('focusout', function () { focused = false; });
-    box.addEventListener('touchstart', function () { touching = true; }, { passive: true });
-    var touchEnd = function () { touching = false; quietAt = performance.now() + 250; hold(2500); };
-    box.addEventListener('touchend', touchEnd, { passive: true });
-    box.addEventListener('touchcancel', touchEnd, { passive: true });
-    box.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) hold(2500); }, { passive: true });
-    // Glisser à la souris (au doigt, c'est le défilement natif)
-    var startX = 0, startLeft = 0, moved = false;
+    box.addEventListener('scroll', function () { if (box.scrollLeft) box.scrollLeft = 0; }, { passive: true });
+
+    // Glisser au doigt ou à la souris (touch-action: pan-y laisse le défilement vertical à la page)
+    box.addEventListener('dragstart', function (e) { e.preventDefault(); });
     box.addEventListener('pointerdown', function (e) {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      dragging = true; moved = false; startX = e.clientX; startLeft = box.scrollLeft;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      tween = null; vel = 0; moved = false;
+      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: pos, lx: e.clientX, lt: e.timeStamp, v: 0, on: false };
     });
-    window.addEventListener('pointermove', function (e) {
-      if (!dragging) return;
-      var dx = e.clientX - startX;
-      if (Math.abs(dx) > 4) { moved = true; box.classList.add('is-dragging'); }
-      if (moved) {
-        var left = startLeft - dx, lw = loopWidth(), lo = lw && lowEdge(lw);
-        if (lw) { if (left < lo) { left += lw; startLeft += lw; } else if (left >= lo + lw) { left -= lw; startLeft -= lw; } }
-        setLeft(left);
+    box.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x0;
+      if (!drag.on) {
+        if (Math.abs(dx) < 6) return;
+        if (Math.abs(e.clientY - drag.y0) > Math.abs(dx)) { drag = null; return; } // geste vertical : la page défile
+        drag.on = true; moved = true; box.classList.add('is-dragging');
+        try { box.setPointerCapture(e.pointerId); } catch (_) {}
+        wake();
       }
+      var dt = Math.max(1, e.timeStamp - drag.lt);
+      drag.v = 0.7 * ((drag.lx - e.clientX) / dt) + 0.3 * drag.v;
+      drag.lx = e.clientX; drag.lt = e.timeStamp;
+      pos = drag.p0 - dx; render();
     });
-    window.addEventListener('pointerup', function () {
-      if (!dragging) return;
-      dragging = false; hold(2000);
-      setTimeout(function () { box.classList.remove('is-dragging'); }, 0);
-    });
-    box.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
+    var endDrag = function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (drag.on) {
+        vel = e.timeStamp - drag.lt > 90 ? 0 : Math.max(-3, Math.min(3, drag.v)); // doigt arrêté avant de lever : pas d'élan
+        hold(2500); wake();
+        setTimeout(function () { box.classList.remove('is-dragging'); }, 0);
+      } else hold(800); // simple appui : la carte ne file pas sous le doigt
+      drag = null;
+    };
+    box.addEventListener('pointerup', endDrag);
+    box.addEventListener('pointercancel', endDrag);
+    // Un glissé ne doit pas ouvrir le lien ou le certificat sous le doigt
+    box.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    box.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); tween = null; vel = 0; pos += e.deltaX; render(); hold(2500); wake();
+    }, { passive: false });
+
     // Boutons précédent / suivant (calés sur une carte) et pause
     if (controls) {
       each(controls.querySelectorAll('[data-step]'), function (btn) {
         btn.addEventListener('click', function () {
-          var dir = +btn.getAttribute('data-step'), lw = loopWidth(), sw = stepWidth();
           hold(4000);
-          if (!lw) { box.scrollBy({ left: dir * sw, behavior: reduce ? 'auto' : 'smooth' }); return; }
-          recenter(lw);
-          box.scrollTo({ left: (Math.round(box.scrollLeft / sw) + dir) * sw, behavior: 'smooth' });
+          var base = tween ? tween.to : pos;
+          tweenTo((Math.round(base / sw) + +btn.getAttribute('data-step')) * sw);
         });
       });
       if (toggle) toggle.addEventListener('click', function () {
         userPaused = !userPaused;
         toggle.setAttribute('aria-pressed', String(userPaused));
         if (label) label.textContent = userPaused ? T.play : T.pause;
+        wake();
       });
     }
   });
 
-  // ---------- Certifications : effet 3D au survol, fenêtre des certificats et visionneuse PDF ----------
-  if (!reduce && window.matchMedia('(pointer: fine)').matches) {
+  // ---------- Certifications : effet 3D au survol, fenêtre des certificats et visionneuse ----------
+  if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     each(document.querySelectorAll('.cert-visual'), function (v) {
       var img = v.querySelector('.cert-preview');
       v.addEventListener('pointermove', function (e) {
@@ -814,7 +844,6 @@
     });
   }
   if (hasDialog && document.querySelector('a.cert-open')) {
-    var canEmbed = function () { return window.matchMedia('(min-width: 900px) and (pointer: fine)').matches; };
     var closeSvg = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
     // Élément équivalent dans la carte d'origine quand el est dans une copie de la bande (pour y rendre le focus)
     var twin = function (el) {
@@ -825,8 +854,42 @@
       var sel = el.classList.contains('cert-more') ? '.cert-more' : '.cert-open';
       return orig.querySelectorAll(sel)[Array.prototype.indexOf.call(card.querySelectorAll(sel), el)] || orig;
     };
+    var plain = function (e) { return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.defaultPrevented; };
 
-    // Fenêtre des certificats d'une carte (vignettes ; chacune ouvre son PDF)
+    // Visionneuse : le certificat en image nette (assets/img/certs/hd/), dans le site, fond flouté visible.
+    // Les liens gardent le PDF : sans JS, ou avec Ctrl / Cmd, il s'ouvre normalement.
+    var vdlg = document.createElement('dialog');
+    vdlg.className = 'lightbox cert-lightbox';
+    vdlg.setAttribute('aria-label', T.pdfDialog);
+    vdlg.innerHTML = '<button class="lightbox-close" type="button" aria-label="' + T.pdfClose + '">' + closeSvg + '</button>' +
+      '<figure><img alt="" decoding="async"><figcaption></figcaption></figure>';
+    document.body.appendChild(vdlg);
+    var vImg = vdlg.querySelector('img'), vCap = vdlg.querySelector('figcaption'), vOpener = null, vFar = false, vToken = 0;
+    var openCert = function (a) {
+      var href = a.getAttribute('href');
+      var hd = href.replace('assets/certs/', 'assets/img/certs/hd/').replace(/\.pdf$/, '.webp');
+      var card = a.closest('.cert-card');
+      // Aperçu déjà chargé affiché tout de suite, remplacé par l'image nette dès qu'elle arrive
+      var low = a.querySelector('.cm-thumb') || (card && !card.querySelector('.cert-modules') && card.querySelector('.cert-preview'));
+      var token = ++vToken;
+      // Rapport largeur / hauteur fixé d'avance : pas de saut de taille quand l'image nette remplace l'aperçu
+      var w = low ? +low.getAttribute('width') : 0, h = low ? +low.getAttribute('height') : 0;
+      vImg.style.setProperty('--ar', w && h ? (w / h).toFixed(4) : '1.4');
+      vImg.src = low ? low.currentSrc || low.src : hd;
+      if (low) { var pre = new Image(); pre.onload = function () { if (token === vToken) vImg.src = hd; }; pre.src = hd; }
+      var title = a.getAttribute('data-title') || '';
+      vImg.alt = title;
+      vCap.textContent = title;
+      var back = twin(a), bcard = back.closest('.cert-card');
+      if (bcard && back.getAttribute('aria-hidden') === 'true') back = bcard.querySelector('.cert-open:not([aria-hidden])') || bcard.querySelector('.cert-more');
+      vOpener = back; vFar = back !== a;
+      vdlg.showModal(); // au-dessus de la fenêtre des certificats si elle est ouverte
+    };
+    vdlg.addEventListener('click', function (e) { if (e.target === vdlg || e.target === vImg || e.target.closest('.lightbox-close')) vdlg.close(); });
+    // preventScroll pour une copie : la carte d'origine est ailleurs dans la bande, inutile de la faire sauter
+    vdlg.addEventListener('close', function () { vToken++; vImg.removeAttribute('src'); if (vOpener) vOpener.focus({ preventScroll: vFar }); });
+
+    // Fenêtre des certificats d'une carte (CCNA, Fortinet) : vignettes, chacune ouvre la visionneuse
     var mdlg = document.createElement('dialog');
     mdlg.className = 'cert-picker';
     mdlg.setAttribute('aria-labelledby', 'cert-picker-title');
@@ -845,6 +908,9 @@
       mdlg.querySelector('.picker-title').textContent = card.querySelector('h3').textContent;
       pickerBody.innerHTML = '';
       pickerBody.appendChild(list);
+      each(list.querySelectorAll('a.cert-open'), function (a) {
+        a.addEventListener('click', function (e) { if (!plain(e)) return; e.preventDefault(); openCert(a); });
+      });
       pickerOpener = back.classList.contains('cert-more') ? back : card.querySelector('.cert-more');
       pickerFar = back !== from;
       mdlg.showModal();
@@ -853,40 +919,17 @@
     mdlg.addEventListener('click', function (e) { if (e.target === mdlg || e.target.closest('.pdf-close')) mdlg.close(); });
     mdlg.addEventListener('close', function () { pickerBody.innerHTML = ''; if (pickerOpener) pickerOpener.focus({ preventScroll: pickerFar }); });
 
-    // Visionneuse PDF (ordinateur ; sur mobile, le lien ouvre le PDF dans un nouvel onglet)
-    var pdlg = document.createElement('dialog');
-    pdlg.className = 'pdf-viewer';
-    pdlg.setAttribute('aria-label', T.pdfDialog);
-    pdlg.innerHTML =
-      '<div class="pdf-bar"><p class="pdf-title"></p>' +
-      '<button class="pdf-close" type="button" aria-label="' + T.pdfClose + '">' + closeSvg + '</button></div>' +
-      '<iframe title=""></iframe>';
-    document.body.appendChild(pdlg);
-    var frameEl = pdlg.querySelector('iframe'), pdfOpener = null, pdfFar = false;
-    var openPdf = function (a) {
-      pdlg.querySelector('.pdf-title').innerHTML = a.getAttribute('data-title') || '';
-      frameEl.setAttribute('title', pdlg.querySelector('.pdf-title').textContent);
-      // toolbar=0 masque la barre du lecteur PDF (téléchargement, impression) dans Chrome et Edge
-      frameEl.src = a.getAttribute('href') + '#toolbar=0&view=FitH';
-      var back = twin(a), card = back.closest('.cert-card');
-      if (card && back.getAttribute('aria-hidden') === 'true') back = card.querySelector('.cert-open:not([aria-hidden])');
-      pdfOpener = back; pdfFar = back !== a;
-      pdlg.showModal(); // au-dessus de la fenêtre des certificats si elle est ouverte
-    };
-    pdlg.addEventListener('click', function (e) { if (e.target === pdlg || e.target.closest('.pdf-close')) pdlg.close(); });
-    // preventScroll pour une copie : la carte d'origine est ailleurs dans la bande, inutile de la faire sauter
-    pdlg.addEventListener('close', function () { frameEl.src = 'about:blank'; if (pdfOpener) pdfOpener.focus({ preventScroll: pdfFar }); });
-
-    // Un seul écouteur : il sert aussi aux vignettes ajoutées dans la fenêtre et aux copies de la bande.
-    // defaultPrevented : clic qui termine un glisser dans la bande.
-    document.addEventListener('click', function (e) {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target.closest) return;
-      var more = e.target.closest('.cert-more, .has-picker .cert-visual');
-      if (more) { e.preventDefault(); openPicker(more); return; }
-      var a = e.target.closest('a.cert-open');
-      if (!a || !canEmbed()) return;
-      e.preventDefault();
-      openPdf(a);
+    // Écouteurs posés directement sur chaque élément (cartes d'origine et copies de la bande)
+    each(document.querySelectorAll('.cert-card'), function (card) {
+      var more = card.querySelector('.cert-more');
+      each(card.querySelectorAll('.cert-more, a.cert-open'), function (el) {
+        el.addEventListener('click', function (e) {
+          if (!plain(e)) return;
+          e.preventDefault();
+          if (more && (el === more || el.classList.contains('cert-visual'))) openPicker(el);
+          else openCert(el);
+        });
+      });
     });
   }
 
