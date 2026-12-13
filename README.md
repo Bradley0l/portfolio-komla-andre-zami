@@ -60,7 +60,8 @@ En ouvrant directement `index.html`, les boutons « Télécharger le CV » ouvre
 - **Fond** : trame de points et réseau animé (nœuds, paquets qui circulent, « pings » sur les serveurs, liens vers le curseur), qui glisse en parallaxe au défilement.
 - **Défilement** : fluide à la molette sur ordinateur ; liens du menu animés, indicateur qui glisse sous la section active.
 - **Labs** : la bande des 7 labs défile seule en boucle (pause au survol, boutons, glisser).
-- **Certifications** : cartes verticales dans une bande qui défile seule, comme les labs ; aperçu incliné qui se redresse en 3D au survol, badges en éventail, PDF dans une visionneuse.
+- **Certifications** : cartes verticales dans une bande qui défile seule, comme les labs ; aperçu incliné qui se redresse en 3D au survol, badges en éventail, PDF dans une visionneuse. Pour le CCNA et Fortinet, « Voir les 3 certificats » ouvre une fenêtre avec les certificats en vignettes.
+- **Bandes** : on peut les faire défiler dans les deux sens, au doigt ou à la souris ; elles reprennent seules après un temps d'arrêt.
 - **Langue** : le curseur du sélecteur FR/EN glisse, puis la page s'estompe avant de changer.
 - **Hero** : entrée du nom en CSS pur, puis la carte PowerShell tape `Get-ADUser andre.zami` et affiche la fiche ligne par ligne (déclenchée quand la carte est visible).
 - **Lab phare** : le schéma Okta → DC01 → Azure Arc → Sentinel s'allume, puis les 3 incidents passent de « Alerte levée » à leur remédiation. Bouton « Rejouer la séquence ».

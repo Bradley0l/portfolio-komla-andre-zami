@@ -779,6 +779,39 @@ a.cl-value:hover svg { color: var(--accent); transform: translate(2px, -2px); }
 .cm-name { overflow-wrap: break-word; }
 .cm-open:hover { border-color: var(--accent); transform: translateX(3px); }
 .cm-date { color: var(--muted); font: 12px/1.4 var(--font-mono); white-space: nowrap; }
+.cm-thumb { display: none; } /* vignettes : seulement dans la fenêtre des certificats */
+/* Avec JS, la liste passe dans une fenêtre (bouton « Voir les 3 certificats ») : carte aussi courte que les autres */
+.cert-card.has-picker .cert-modules { display: none; }
+
+/* Fenêtre des certificats d'une carte (CCNA, Fortinet) */
+html:has(.cert-picker[open]) { overflow: hidden; }
+.cert-picker {
+  width: min(960px, 94vw); max-height: min(88vh, 780px); padding: 0; overflow: hidden;
+  border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel); color: var(--text);
+}
+.cert-picker[open] { display: flex; flex-direction: column; animation: lb-in .35s var(--ease-out); }
+.cert-picker::backdrop { background: var(--overlay); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.cert-picker[open]::backdrop { animation: lb-fade .3s ease; }
+.picker-head { flex: 1; min-width: 0; }
+.picker-meta { color: var(--muted); font-size: 13px; }
+.picker-title { margin: 2px 0 0; font: 600 18px/1.3 var(--font-head); letter-spacing: -0.01em; }
+.picker-body { overflow-y: auto; overscroll-behavior: contain; padding: 22px; }
+.cert-picker .cert-modules {
+  margin: 0; padding: 0; display: grid; gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+}
+.cert-picker .cm-open {
+  grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "thumb thumb" "icon name" ". date";
+  align-items: start; gap: 2px 8px; padding: 12px 12px 14px; border-radius: var(--radius);
+}
+.cert-picker .cm-open:hover { transform: translateY(-3px); }
+.cert-picker .cm-thumb {
+  display: block; grid-area: thumb; width: 100%; height: auto; margin-bottom: 12px;
+  border-radius: 4px; box-shadow: var(--shadow-sm);
+}
+.cert-picker .cm-open svg { grid-area: icon; margin-top: 2px; }
+.cert-picker .cm-name { grid-area: name; font-weight: 600; line-height: 1.35; }
+.cert-picker .cm-date { grid-area: date; }
 
 /* Visionneuse PDF (ordinateur ; sur mobile le PDF s'ouvre dans un nouvel onglet) */
 html:has(.pdf-viewer[open]) { overflow: hidden; }
@@ -1051,7 +1084,16 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .sites { grid-template-columns: minmax(0, 1fr); }
   .lab-card { --pad: 20px; flex-basis: min(78vw, 290px); }
   .cert-card { flex-basis: min(80vw, 300px); }
-  .cert-visual { height: 176px; padding: 18px 24px; }
+  .cert-visual { height: 156px; padding: 16px 24px; }
+  .cert-body { padding: 16px 18px 18px; }
+  .picker-body { padding: 14px; }
+  .cert-picker .cert-modules { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .cert-picker .cm-open {
+    grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas: "thumb ." "thumb name" "thumb date" "thumb ."; gap: 4px 14px; padding: 10px;
+  }
+  .cert-picker .cm-thumb { margin: 0; }
+  .cert-picker .cm-open svg { display: none; }
 
   .site-visual { height: 240px; padding: 20px 20px 0; }
   .phone { right: 16px; top: 56px; }
