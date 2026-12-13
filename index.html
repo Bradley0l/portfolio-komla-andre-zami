@@ -22,8 +22,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235FD4C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261213c">
-  <script src="assets/js/boot.js?v=20261213c"></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=20261213d">
+  <script src="assets/js/boot.js?v=20261213d"></script>
   <link rel="canonical" href="https://andrezami.com/">
   <link rel="alternate" hreflang="fr" href="https://andrezami.com/">
   <link rel="alternate" hreflang="en" href="https://andrezami.com/en/">
@@ -422,8 +422,9 @@
       <h2 id="cert-title">Certifications</h2>
       <p>Mes six certifications les plus utiles en cybersécurité. Chaque certificat s'ouvre en PDF.</p>
     </div>
-    <div class="cert-grid">
-      <article class="cert-card reveal">
+    <div class="lab-marquee cert-marquee reveal" role="region" aria-label="Certifications" data-marquee>
+      <div class="lab-track">
+      <article class="cert-card">
         <a class="cert-visual cert-open" href="assets/certs/cisco-ccna-enterprise-networking-security.pdf" target="_blank" rel="noopener" data-title="CCNA, parcours complet" tabindex="-1" aria-hidden="true">
           <img class="cert-preview" src="assets/img/certs/cisco-ccna-enterprise-networking-security.webp" alt="" width="900" height="614" loading="lazy" decoding="async">
           <span class="cert-badges"><img class="cert-badge" src="assets/img/certs/badge-ccna-itn.webp" alt="" width="180" height="180" loading="lazy" decoding="async"><img class="cert-badge" src="assets/img/certs/badge-ccna-srwe.webp" alt="" width="150" height="150" loading="lazy" decoding="async"><img class="cert-badge" src="assets/img/certs/badge-ccna-ensa.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span>
@@ -445,7 +446,7 @@
           </ul>
         </div>
       </article>
-      <article class="cert-card reveal">
+      <article class="cert-card">
         <a class="cert-visual cert-open" href="assets/certs/fortinet-fcf-technical-introduction.pdf" target="_blank" rel="noopener" data-title="Fortinet Certified Fundamentals in Cybersecurity" tabindex="-1" aria-hidden="true">
           <img class="cert-preview" src="assets/img/certs/fortinet-fcf-threat-landscape.webp" alt="" width="900" height="655" loading="lazy" decoding="async">
           <img class="cert-badge" src="assets/img/certs/badge-fortinet-fcf.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
@@ -467,7 +468,7 @@
           </ul>
         </div>
       </article>
-      <article class="cert-card reveal">
+      <article class="cert-card">
         <a class="cert-visual cert-open" href="assets/certs/fortinet-fortigate-7-6-operator.pdf" target="_blank" rel="noopener" data-title="FortiGate 7.6 Operator" tabindex="-1" aria-hidden="true">
           <img class="cert-preview" src="assets/img/certs/fortinet-fortigate-7-6-operator.webp" alt="" width="900" height="655" loading="lazy" decoding="async">
         </a>
@@ -480,7 +481,7 @@
           </div>
         </div>
       </article>
-      <article class="cert-card reveal">
+      <article class="cert-card">
         <a class="cert-visual cert-open" href="assets/certs/google-foundations-of-cybersecurity.pdf" target="_blank" rel="noopener" data-title="Foundations of Cybersecurity" tabindex="-1" aria-hidden="true">
           <img class="cert-preview" src="assets/img/certs/google-foundations-of-cybersecurity.webp" alt="" width="900" height="695" loading="lazy" decoding="async">
         </a>
@@ -494,7 +495,7 @@
           </div>
         </div>
       </article>
-      <article class="cert-card reveal">
+      <article class="cert-card">
         <a class="cert-visual cert-open" href="assets/certs/cato-zero-trust-security-essentials.pdf" target="_blank" rel="noopener" data-title="Zero Trust Security Essentials" tabindex="-1" aria-hidden="true">
           <img class="cert-preview" src="assets/img/certs/cato-zero-trust-security-essentials.webp" alt="" width="900" height="636" loading="lazy" decoding="async">
         </a>
@@ -507,7 +508,7 @@
           </div>
         </div>
       </article>
-      <article class="cert-card reveal">
+      <article class="cert-card">
         <a class="cert-visual cert-open" href="assets/certs/aws-cloud-technical-essentials.pdf" target="_blank" rel="noopener" data-title="AWS Cloud Technical Essentials" tabindex="-1" aria-hidden="true">
           <img class="cert-preview" src="assets/img/certs/aws-cloud-technical-essentials.webp" alt="" width="900" height="695" loading="lazy" decoding="async">
         </a>
@@ -521,6 +522,12 @@
           </div>
         </div>
       </article>
+      </div>
+    </div>
+    <div class="marquee-controls">
+      <button class="marquee-btn" type="button" data-step="-1" aria-label="Certifications précédentes"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="marquee-btn marquee-toggle" type="button" aria-pressed="false" hidden><svg class="i-pause" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Pause</span></button>
+      <button class="marquee-btn" type="button" data-step="1" aria-label="Certifications suivantes"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
   </section>
 
@@ -782,6 +789,6 @@
   </div>
 </footer>
 
-<script src="assets/js/main.js?v=20261213c" defer></script>
+<script src="assets/js/main.js?v=20261213d" defer></script>
 </body>
 </html>

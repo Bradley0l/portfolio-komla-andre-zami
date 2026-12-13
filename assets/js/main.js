@@ -664,7 +664,7 @@
     });
   }
 
-  // ---------- Bande des labs : défilement automatique en boucle ----------
+  // ---------- Bandes des labs et des certifications : défilement automatique en boucle ----------
   each(document.querySelectorAll('[data-marquee]'), function (box) {
     var track = box.querySelector('.lab-track');
     var controls = box.nextElementSibling && box.nextElementSibling.classList.contains('marquee-controls') ? box.nextElementSibling : null;
@@ -685,14 +685,14 @@
     }
     var loopWidth = function () { return auto ? track.children[originals.length].offsetLeft - track.children[0].offsetLeft : 0; };
     var stepWidth = function () { return originals.length > 1 ? originals[1].offsetLeft - originals[0].offsetLeft : 340; };
-    var pos = 0, last = 0, hover = false, userPaused = false, dragging = false, resumeAt = 0, inView = true;
+    var pos = 0, last = 0, hover = false, focused = false, userPaused = false, dragging = false, resumeAt = 0, inView = true;
     var speed = 0.04; // pixels par milliseconde
     var hold = function (ms) { resumeAt = performance.now() + ms; };
     var frame = function (t) {
       var dt = Math.min(t - (last || t), 50);
       last = t;
       var lw = loopWidth();
-      if (auto && inView && !userPaused && !hover && !dragging && t > resumeAt && !document.hidden) {
+      if (auto && inView && !userPaused && !hover && !focused && !dragging && t > resumeAt && !document.hidden) {
         pos += speed * dt;
         if (lw && pos >= lw) pos -= lw;
         box.scrollLeft = pos;
@@ -706,8 +706,9 @@
     if (hasIO) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }).observe(box);
     box.addEventListener('mouseenter', function () { hover = true; });
     box.addEventListener('mouseleave', function () { hover = false; });
-    box.addEventListener('focusin', function () { hover = true; });
-    box.addEventListener('focusout', function () { hover = false; });
+    // Pause au focus clavier ; pas au focus rendu par la visionneuse fermée à la souris (la bande resterait figée)
+    box.addEventListener('focusin', function (e) { try { focused = e.target.matches(':focus-visible'); } catch (_) { focused = true; } });
+    box.addEventListener('focusout', function () { focused = false; });
     box.addEventListener('touchstart', function () { hold(1e9); }, { passive: true });
     box.addEventListener('touchend', function () { hold(2500); }, { passive: true });
     box.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) hold(2500); }, { passive: true });
@@ -776,22 +777,33 @@
       '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
       '<iframe title=""></iframe>';
     document.body.appendChild(pdlg);
-    var frameEl = pdlg.querySelector('iframe'), pdfOpener = null;
+    var frameEl = pdlg.querySelector('iframe'), pdfOpener = null, pdfOpenerFar = false;
     each(certLinks, function (a) {
       a.addEventListener('click', function (e) {
-        if (!canEmbed() || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        // defaultPrevented : clic qui termine un glisser dans la bande
+        if (e.defaultPrevented || !canEmbed() || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         var href = a.getAttribute('href'), title = a.getAttribute('data-title') || '';
         pdlg.querySelector('.pdf-title').innerHTML = title;
         frameEl.setAttribute('title', pdlg.querySelector('.pdf-title').textContent);
         // toolbar=0 masque la barre du lecteur PDF (téléchargement, impression) dans Chrome et Edge
         frameEl.src = href + '#toolbar=0&view=FitH';
-        pdfOpener = a.getAttribute('aria-hidden') === 'true' ? a.closest('.cert-card').querySelector('.cert-open:not([aria-hidden])') : a;
+        // Au retour, le focus revient sur le lien équivalent de la carte d'origine (pas sur une copie de la bande)
+        var card = a.closest('.cert-card'), back = a, fromClone = false;
+        if (card && card.classList.contains('is-clone')) {
+          var kids = Array.prototype.slice.call(card.parentNode.children);
+          var orig = kids[kids.indexOf(card) % card.parentNode.querySelectorAll(':scope > :not(.is-clone)').length];
+          back = orig.querySelectorAll('.cert-open')[Array.prototype.indexOf.call(card.querySelectorAll('.cert-open'), a)];
+          card = orig; fromClone = true;
+        }
+        if (card && (!back || back.getAttribute('aria-hidden') === 'true')) back = card.querySelector('.cert-open:not([aria-hidden])');
+        pdfOpener = back; pdfOpenerFar = fromClone;
         pdlg.showModal();
       });
     });
     pdlg.addEventListener('click', function (e) { if (e.target === pdlg || e.target.closest('.pdf-close')) pdlg.close(); });
-    pdlg.addEventListener('close', function () { frameEl.src = 'about:blank'; if (pdfOpener) pdfOpener.focus(); });
+    // preventScroll pour une copie : la carte d'origine est ailleurs dans la bande, inutile de la faire sauter
+    pdlg.addEventListener('close', function () { frameEl.src = 'about:blank'; if (pdfOpener) pdfOpener.focus({ preventScroll: pdfOpenerFar }); });
   }
 
   // ---------- Copier l'e-mail ----------
