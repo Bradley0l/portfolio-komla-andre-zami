@@ -18,12 +18,12 @@ portfolio-komla-andre-zami/
 │   ├── img/portrait.jpg|.webp # photo de profil
 │   ├── img/labs/<lab>/        # captures des labs (WebP)
 │   ├── img/sites/             # captures de Cockpit, Mailflow (données de démonstration), DARKBOX et Wakil, photos de Smart Trash (WebP)
-│   ├── img/og.jpg             # aperçu pour les partages (LinkedIn, WhatsApp)
+│   ├── img/og-fr.jpg, og-en.jpg # aperçus 1200×630 pour les partages (LinkedIn, WhatsApp)
 │   ├── img/certs/             # aperçus des certificats et badges (WebP)
 │   ├── certs/                 # les 10 PDF des 6 certifications retenues
 │   └── cv/                    # CV_ZAMI_Andre_PFE_Cybersecurite.pdf (FR) et CV_ZAMI_Andre_PFE_Cybersecurity_EN.pdf (EN)
 ├── 404.html                   # page d'erreur (GitHub Pages)
-├── robots.txt, .nojekyll       # fichiers pour l'hébergement
+├── CNAME, robots.txt, sitemap.xml, .nojekyll # fichiers pour l'hébergement (domaine andrezami.com)
 ├── .well-known/security.txt   # contact pour signaler une vulnérabilité (RFC 9116)
 ├── .gitignore                 # exclut les notes internes du dépôt public
 ├── CLAUDE.md                  # contexte pour Claude Code (non publié)
@@ -41,16 +41,17 @@ python -m http.server 8000
 
 En ouvrant directement `index.html`, les boutons « Télécharger le CV » ouvrent le PDF au lieu de l'enregistrer : les navigateurs ignorent le téléchargement pour les fichiers locaux. Avec le petit serveur, et une fois le site en ligne, le téléchargement fonctionne.
 
-## Mettre en ligne sur ton nom de domaine (GitHub Pages, hébergement gratuit)
+## Mettre en ligne sur andrezami.com (GitHub Pages, hébergement gratuit)
 
 1. **Dépôt** : déjà en place, dépôt privé `Bradley0l/portfolio-komla-andre-zami`. GitHub Pages ne publie un dépôt privé qu'avec GitHub Pro, gratuit avec le GitHub Student Developer Pack ; sinon, passer le dépôt en public (Settings › General › Change visibility). Dans les deux cas le site publié est public, seul le code peut rester privé. `CLAUDE.md` et `A-COMPLETER.md` restent en local grâce au `.gitignore`.
 2. **Activer Pages** : sur GitHub, Settings › Pages › Source : branche `main`, dossier `/ (root)`.
-3. **DNS chez ton registraire** (là où tu achètes le domaine) :
-   - domaine nu (`exemple.com`) : quatre enregistrements **A** vers `185.199.108.153`, `185.199.109.153`, `185.199.110.153` et `185.199.111.153` ;
+3. **DNS chez Spaceship** (Domain Manager › `andrezami.com` › enregistrements DNS) : supprimer d'abord les enregistrements par défaut (page de parking) sur `@` et `www`, puis ajouter :
+   - domaine nu (`@`) : quatre enregistrements **A** vers `185.199.108.153`, `185.199.109.153`, `185.199.110.153` et `185.199.111.153` ;
+   - domaine nu (`@`), pour IPv6 : quatre enregistrements **AAAA** vers `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153` et `2606:50c0:8003::153` ;
    - sous-domaine `www` : un enregistrement **CNAME** vers `bradley0l.github.io`.
-4. **Relier le domaine** : Settings › Pages › Custom domain, saisis ton domaine. GitHub ajoute un fichier `CNAME` au dépôt. Une fois le certificat émis (jusqu'à 24 h), coche **Enforce HTTPS**.
+4. **Relier le domaine** : Settings › Pages › Custom domain, saisir `andrezami.com` (le fichier `CNAME` est déjà dans le dépôt). Une fois le certificat émis (jusqu'à 24 h), cocher **Enforce HTTPS**. `www.andrezami.com` redirige alors vers `andrezami.com`.
 5. **Sécuriser** (recommandé) : dans les paramètres de ton compte GitHub › Pages, vérifie le domaine avec l'enregistrement TXT proposé, pour que personne d'autre ne puisse l'utiliser.
-6. **Finaliser le référencement** : une fois le domaine connu, passer en adresses absolues l'image d'aperçu (`og:image`), les liens de langue (`hreflang`) et la balise `canonical`, ajouter `sitemap.xml` et sa ligne dans `robots.txt`, et la ligne `Canonical:` dans `.well-known/security.txt`.
+6. **Référencement** : déjà prêt dans le code (balises `canonical`, liens de langue et images d'aperçu en adresses absolues, `sitemap.xml`, ligne `Canonical:` de `security.txt`). Une fois le site en ligne : ajouter `andrezami.com` dans Google Search Console et y soumettre `sitemap.xml` ; vérifier l'aperçu LinkedIn avec le Post Inspector (linkedin.com/post-inspector).
 
 ## Animations
 

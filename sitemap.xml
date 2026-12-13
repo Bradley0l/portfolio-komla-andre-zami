@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://andrezami.com/en/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/en/labs/ad-iam-pam.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/ad-iam-pam.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/ad-iam-pam.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/ad-iam-pam.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/en/labs/devsecops.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/devsecops.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/devsecops.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/devsecops.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/en/labs/entra-id-iam.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/entra-id-iam.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/entra-id-iam.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/entra-id-iam.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/en/labs/identite-hybride.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/identite-hybride.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/identite-hybride.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/identite-hybride.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/en/labs/key-vault.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/key-vault.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/key-vault.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/key-vault.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/en/labs/terraform-security.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/terraform-security.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/terraform-security.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/terraform-security.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/en/labs/vpn-fortigate.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/vpn-fortigate.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/vpn-fortigate.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/vpn-fortigate.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/en/labs/zero-trust-azure.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/zero-trust-azure.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/zero-trust-azure.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/zero-trust-azure.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/en/writeups/jml-powershell.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/writeups/jml-powershell.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/writeups/jml-powershell.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/writeups/jml-powershell.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/en/writeups/kerberoasting.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/writeups/kerberoasting.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/writeups/kerberoasting.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/writeups/kerberoasting.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/labs/ad-iam-pam.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/ad-iam-pam.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/ad-iam-pam.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/ad-iam-pam.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/labs/devsecops.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/devsecops.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/devsecops.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/devsecops.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/labs/entra-id-iam.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/entra-id-iam.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/entra-id-iam.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/entra-id-iam.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/labs/identite-hybride.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/identite-hybride.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/identite-hybride.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/identite-hybride.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/labs/key-vault.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/key-vault.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/key-vault.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/key-vault.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/labs/terraform-security.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/terraform-security.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/terraform-security.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/terraform-security.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/labs/vpn-fortigate.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/vpn-fortigate.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/vpn-fortigate.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/vpn-fortigate.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/labs/zero-trust-azure.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/labs/zero-trust-azure.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/labs/zero-trust-azure.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/labs/zero-trust-azure.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/writeups/jml-powershell.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/writeups/jml-powershell.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/writeups/jml-powershell.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/writeups/jml-powershell.html"/>
+  </url>
+  <url>
+    <loc>https://andrezami.com/writeups/kerberoasting.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://andrezami.com/writeups/kerberoasting.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrezami.com/en/writeups/kerberoasting.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrezami.com/writeups/kerberoasting.html"/>
+  </url>
+</urlset>

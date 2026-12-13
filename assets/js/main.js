@@ -21,7 +21,8 @@
     shotDialog: 'Enlarged screenshot', shotClose: 'Close the screenshot',
     pause: 'Pause', play: 'Play',
     pdfDialog: 'Certificate', pdfClose: 'Close the certificate',
-    introTitle: 'Cybersecurity engineering student'
+    introTitle: 'Cybersecurity engineering student',
+    more: 'More details', less: 'Fewer details'
   } : {
     openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu',
     copy: 'Copier', copied: 'Copié', copyOk: 'Adresse e-mail copiée dans le presse-papiers.',
@@ -29,7 +30,8 @@
     shotDialog: 'Capture agrandie', shotClose: 'Fermer la capture',
     pause: 'Pause', play: 'Lecture',
     pdfDialog: 'Certificat', pdfClose: 'Fermer le certificat',
-    introTitle: 'Élève ingénieur en cybersécurité'
+    introTitle: 'Élève ingénieur en cybersécurité',
+    more: 'Plus de détails', less: 'Moins de détails'
   };
 
   // ---------- Animation d'ouverture : le nom, puis le titre (une fois par visite) ----------
@@ -547,6 +549,37 @@
       if (s) to2.observe(s);
     });
   }
+
+  // ---------- Projets : cartes repliées sur mobile, « Plus de détails » les déplie ----------
+  // Le repli n'existe qu'en CSS sous 760 px : sur ordinateur (et sans JS), la carte reste complète.
+  each(document.querySelectorAll('.site-card'), function (card, n) {
+    var list = card.querySelector('.bullets');
+    var gallery = card.querySelector('.site-gallery');
+    if (!list || !gallery) return;
+    list.id = list.id || 'projet-' + (n + 1) + '-texte';
+    gallery.id = gallery.id || 'projet-' + (n + 1) + '-captures';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'site-toggle';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', list.id + ' ' + gallery.id);
+    btn.innerHTML = '<span>' + T.more + '</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+    var label = btn.firstChild;
+    card.appendChild(btn);
+    card.classList.add('is-collapsible');
+    btn.addEventListener('click', function () {
+      var open = !card.classList.contains('is-open');
+      // Ouvrir : le haut de la carte ne bouge pas et le texte s'affiche sous les yeux.
+      // Refermer : le bouton reste sous le doigt, sinon la page remonterait d'un coup.
+      var ref = open ? card : btn;
+      var before = ref.getBoundingClientRect().top;
+      card.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? T.less : T.more;
+      var shift = ref.getBoundingClientRect().top - before;
+      if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' });
+    });
+  });
 
   // ---------- Visionneuse des captures (sans JS : le lien ouvre l'image) ----------
   var shots = document.querySelectorAll('a.shot-link');
