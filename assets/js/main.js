@@ -417,32 +417,6 @@
     each(reveals, function (el) { el.classList.remove('reveal'); });
   }
 
-  // ---------- Compteurs ----------
-  var counters = document.querySelectorAll('[data-count]');
-  if (animate && counters.length) {
-    var countUp = function (el) {
-      var target = parseInt(el.getAttribute('data-count'), 10);
-      var suffix = el.getAttribute('data-suffix') || '';
-      var dur = target > 50 ? 1600 : 900;
-      var start = null;
-      var step = function (t) {
-        if (start === null) start = t;
-        var p = Math.min((t - start) / dur, 1);
-        var eased = 1 - Math.pow(1 - p, 4);
-        el.textContent = Math.round(target * eased) + (p === 1 ? suffix : '');
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    };
-    each(counters, function (el) { el.textContent = '0'; });
-    var co = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { co.unobserve(en.target); countUp(en.target); }
-      });
-    }, { threshold: 0.6 });
-    afterIntro(function () { each(counters, function (el) { co.observe(el); }); });
-  }
-
   // ---------- Lab phare : séquence identité → collecte → détection → remédiation ----------
   var flow = document.getElementById('flow');
   if (flow && animate) {

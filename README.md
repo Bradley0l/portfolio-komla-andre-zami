@@ -14,7 +14,7 @@ portfolio-komla-andre-zami/
 │   ├── css/style.css          # thème (variables en haut du fichier)
 │   ├── fonts/                 # polices Space Grotesk, Inter, IBM Plex Mono (woff2, licences OFL)
 │   ├── js/boot.js             # chargé dans le <head> : classe js et voile de l'animation d'ouverture
-│   ├── js/main.js             # menu mobile, terminal du hero, schéma animé, compteurs, frise, sommaire des labs, visionneuse, copie de l'e-mail
+│   ├── js/main.js             # menu mobile, terminal du hero, schéma animé, frise, sommaire des labs, visionneuse, copie de l'e-mail
 │   ├── img/portrait.jpg|.webp # photo de profil
 │   ├── img/labs/<lab>/        # captures des labs (WebP)
 │   ├── img/sites/             # captures de Cockpit, Mailflow (données de démonstration), DARKBOX et Wakil, photos de Smart Trash (WebP)
@@ -25,6 +25,7 @@ portfolio-komla-andre-zami/
 ├── 404.html                   # page d'erreur (GitHub Pages)
 ├── CNAME, robots.txt, sitemap.xml, .nojekyll # fichiers pour l'hébergement (domaine andrezami.com)
 ├── .well-known/security.txt   # contact pour signaler une vulnérabilité (RFC 9116)
+├── .github/workflows/rappel-security-txt.yml # e-mail de rappel avant l'expiration de security.txt
 ├── .gitignore                 # exclut les notes internes du dépôt public
 ├── CLAUDE.md                  # contexte pour Claude Code (non publié)
 └── README.md
@@ -63,7 +64,7 @@ En ouvrant directement `index.html`, les boutons « Télécharger le CV » ouvre
 - **Langue** : le curseur du sélecteur FR/EN glisse, puis la page s'estompe avant de changer.
 - **Hero** : entrée du nom en CSS pur, puis la carte PowerShell tape `Get-ADUser andre.zami` et affiche la fiche ligne par ligne (déclenchée quand la carte est visible).
 - **Lab phare** : le schéma Okta → DC01 → Azure Arc → Sentinel s'allume, puis les 3 incidents passent de « Alerte levée » à leur remédiation. Bouton « Rejouer la séquence ».
-- **Reste du site** : compteurs, frise qui se remplit au défilement, barre de progression dans l'en-tête, apparition douce des cartes.
+- **Reste du site** : frise qui se remplit au défilement, barre de progression dans l'en-tête, apparition douce des cartes.
 
 Le HTML contient toujours l'état final : sans JavaScript, ou avec « réduire les animations » activé dans le système, tout s'affiche directement.
 
@@ -71,7 +72,7 @@ Le HTML contient toujours l'état final : sans JavaScript, ou avec « réduire l
 
 - **CSP** : chaque page déclare une politique de sécurité du contenu (`<meta http-equiv="Content-Security-Policy">`) qui n'autorise que les ressources du site lui-même : aucun script ni style en ligne, aucun objet, aucun formulaire. Une ressource externe ajoutée plus tard (police, image, vidéo) sera bloquée tant qu'elle n'est pas ajoutée à la politique.
 - **Polices hébergées sur le site** (`assets/fonts/`) : aucune requête vers Google Fonts, donc aucune adresse IP de visiteur transmise à un tiers.
-- **security.txt** (`/.well-known/security.txt`) : indique où signaler une vulnérabilité. Renouveler la date `Expires` avant le 30 novembre 2027.
+- **security.txt** (`/.well-known/security.txt`) : indique où signaler une vulnérabilité. Renouveler la date `Expires` avant le 30 novembre 2027 : une tâche GitHub Actions vérifie la date chaque lundi et, à moins de 30 jours, ouvre une issue et échoue, ce qui déclenche un e-mail de GitHub.
 - Limite : GitHub Pages ne permet pas d'ajouter des en-têtes HTTP. La protection contre l'intégration du site dans une autre page (`frame-ancestors`) n'est donc pas possible.
 
 ## Changer la couleur d'accent

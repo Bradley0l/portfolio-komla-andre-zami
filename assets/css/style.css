@@ -371,20 +371,6 @@ html.intro-pending [data-intro], html.intro-playing [data-intro] { animation-pla
 @keyframes intro-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes intro-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
-/* ---------- Stats ---------- */
-.stats {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-}
-.stat { padding: 30px 28px 34px; display: flex; flex-direction: column; gap: 8px; border-left: 1px solid var(--line); }
-.stat:first-child { padding-left: 0; border-left: 0; }
-.stat strong {
-  font: 600 clamp(38px, 4.2vw, 52px)/1 var(--font-head); letter-spacing: -0.03em;
-  color: var(--text-strong); font-variant-numeric: tabular-nums;
-}
-.stat span { color: var(--muted); font-size: 14.5px; line-height: 1.45; max-width: 26ch; }
-
 /* ---------- Sections ---------- */
 .section { position: relative; padding-block: 104px; }
 /* Séparateur aligné sur le contenu (et non sur les marges du conteneur) */
@@ -953,9 +939,6 @@ html:has(.lightbox[open]) { overflow: hidden; }
 @media (max-width: 1080px) {
   .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 48px; }
   .skills { grid-template-columns: minmax(0, 1fr); }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stat:nth-child(3) { padding-left: 0; border-left: 0; }
-  .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
   .edu-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .flow-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 44px; }
   .contact-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1020,8 +1003,6 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .card.site-card { --pad: 0px; } /* comme sur ordinateur : aperçu bord à bord, texte à 24 px du bord */
   .skill { grid-template-columns: minmax(0, 1fr); }
 
-  .stat { padding: 22px 16px 24px; }
-  .stat:nth-child(odd) { padding-left: 0; }
 
   /* Schéma vertical */
   .flow-nodes { grid-template-columns: minmax(0, 1fr); gap: 24px; }

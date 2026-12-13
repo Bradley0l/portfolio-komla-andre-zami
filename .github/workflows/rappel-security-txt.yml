@@ -1,0 +1,62 @@
+# Rappel par e-mail avant l'expiration de .well-known/security.txt (RFC 9116).
+# Chaque lundi, la tâche lit la date « Expires ». À moins de 30 jours (ou une fois la date
+# passée), elle ouvre une issue qui mentionne le propriétaire et se termine en échec :
+# GitHub envoie un e-mail dans les deux cas, chaque semaine jusqu'au renouvellement.
+# Tester : onglet Actions > Rappel security.txt > Run workflow, avec un seuil de 400 jours,
+# puis fermer l'issue créée.
+name: Rappel security.txt
+
+on:
+  schedule:
+    - cron: '0 8 * * 1' # chaque lundi à 8 h UTC
+  workflow_dispatch:
+    inputs:
+      seuil:
+        description: "Prévenir si l'expiration est à moins de N jours (400 pour tester l'alerte)"
+        required: true
+        default: '30'
+
+permissions: {}
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # lire security.txt
+      issues: write # ouvrir l'issue de rappel
+      actions: write # garder la tâche planifiée active
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      SEUIL: ${{ inputs.seuil || '30' }}
+    steps:
+      # Sur un dépôt public, GitHub désactive les tâches planifiées après 60 jours sans
+      # activité. La réactiver à chaque passage remet ce compteur à zéro.
+      - name: Garder la tâche active
+        run: gh api -X PUT "repos/$REPO/actions/workflows/rappel-security-txt.yml/enable"
+
+      - name: Vérifier la date d'expiration
+        run: |
+          set -euo pipefail
+          case "$SEUIL" in ''|*[!0-9]*) echo "::error::Seuil invalide : $SEUIL"; exit 1;; esac
+          expires=$(gh api "repos/$REPO/contents/.well-known/security.txt" \
+            -H "Accept: application/vnd.github.raw" | sed -n 's/^Expires:[[:space:]]*//p' | tr -d '\r')
+          if [ -z "$expires" ]; then echo "::error::Champ Expires introuvable dans security.txt"; exit 1; fi
+          jours=$(( ( $(date -u -d "$expires" +%s) - $(date -u +%s) ) / 86400 ))
+          echo "security.txt expire le $expires, dans $jours jours (seuil : $SEUIL jours)."
+          if [ "$jours" -ge "$SEUIL" ]; then exit 0; fi
+          date_fin="${expires%%T*}"
+          ouvertes=$(gh issue list -R "$REPO" --state open --search "security.txt expire in:title" --json number --jq 'length')
+          if [ "$ouvertes" = "0" ]; then
+            gh issue create -R "$REPO" --title "security.txt expire le $date_fin" --body-file - <<EOF
+          @$OWNER, le fichier \`.well-known/security.txt\` d'andrezami.com expire le $date_fin (dans $jours jours).
+
+          À faire : repousser la date \`Expires\` d'un an (la RFC 9116 recommande moins d'un an), pousser sur \`main\`, puis fermer cette issue.
+
+          Si la date est dépassée, rien ne casse : le fichier est seulement considéré comme périmé.
+          EOF
+          fi
+          echo "::error::security.txt expire dans $jours jours : repousser la date Expires d'un an."
+          exit 1
