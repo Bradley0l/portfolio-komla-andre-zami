@@ -49,8 +49,12 @@
   try { sessionStorage.setItem('intro-vue', '1'); } catch (e) {}
 
   (function openingIntro() {
-    // Pas d'animation si la page a déjà mis plus de 1,5 s à charger : on ne fait pas attendre davantage
-    var late = window.performance && performance.now() > 1500;
+    // Pas d'animation si le voile est déjà affiché depuis plus de 3 s (réseau très lent) : on ne fait pas
+    // attendre davantage. Mesuré depuis boot.js, pas depuis le début de la navigation : le temps de connexion
+    // passé avant l'arrivée de la page (souvent plus de 1 s sur mobile) ne compte pas.
+    var t0 = parseFloat(root.getAttribute('data-intro-t0')) || 0;
+    root.removeAttribute('data-intro-t0');
+    var late = window.performance && performance.now() - t0 > 3000;
     if (!root.classList.contains('intro-pending') || reduce || late) {
       root.classList.remove('intro-pending');
       return introEnd();
@@ -524,19 +528,18 @@
     });
   }
 
-  // ---------- Projets : cartes repliées sur mobile, « Plus de détails » les déplie ----------
-  // Le repli n'existe qu'en CSS sous 760 px : sur ordinateur (et sans JS), la carte reste complète.
-  each(document.querySelectorAll('.site-card'), function (card, n) {
-    var list = card.querySelector('.bullets');
-    var gallery = card.querySelector('.site-gallery');
-    if (!list || !gallery) return;
-    list.id = list.id || 'projet-' + (n + 1) + '-texte';
-    gallery.id = gallery.id || 'projet-' + (n + 1) + '-captures';
+  // ---------- Cartes longues repliées sur mobile, « Plus de détails » les déplie ----------
+  // Lab phare et projets. Le repli n'existe qu'en CSS sous 760 px : sur ordinateur (et sans JS), tout
+  // reste affiché. parts : les blocs masqués tant que la carte est repliée.
+  var foldCard = function (card, parts, prefix) {
+    parts = parts.filter(Boolean);
+    if (!parts.length) return;
+    each(parts, function (el, i) { if (!el.id) el.id = prefix + '-' + (i + 1); });
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'site-toggle';
+    btn.className = 'card-toggle';
     btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-controls', list.id + ' ' + gallery.id);
+    btn.setAttribute('aria-controls', parts.map(function (el) { return el.id; }).join(' '));
     btn.innerHTML = '<span>' + T.more + '</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
     var label = btn.firstChild;
     card.appendChild(btn);
@@ -553,6 +556,15 @@
       var shift = ref.getBoundingClientRect().top - before;
       if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' });
     });
+  };
+  var featured = document.querySelector('.featured');
+  if (featured) {
+    foldCard(featured, [featured.querySelector(':scope > .flow'), featured.querySelector(':scope > .bullets'),
+      featured.querySelector(':scope > .tags')], 'lab-phare');
+  }
+  each(document.querySelectorAll('.site-card'), function (card, n) {
+    foldCard(card, [card.querySelector('.bullets'), card.querySelector('.site-gallery'),
+      card.querySelector('.private-note')], 'projet-' + (n + 1));
   });
 
   // ---------- Visionneuse des captures (sans JS : le lien ouvre l'image) ----------

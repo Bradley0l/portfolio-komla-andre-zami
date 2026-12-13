@@ -9,7 +9,8 @@
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('intro-vue')) {
       sessionStorage.setItem('intro-vue', '1');
       d.classList.add('intro-pending');
-      setTimeout(function () { d.classList.remove('intro-pending'); }, 3500); // filet si main.js ne se charge pas
+      d.setAttribute('data-intro-t0', String(Math.round(performance.now()))); // début du voile, lu par main.js
+      setTimeout(function () { d.classList.remove('intro-pending'); }, 4500); // filet si main.js ne se charge pas
     }
   } catch (e) {}
 })(document.documentElement);

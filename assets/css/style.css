@@ -681,16 +681,17 @@ a.cl-value:hover svg { color: var(--accent); transform: translate(2px, -2px); }
 }
 .proto-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 .site-card:hover .proto-photo { transform: translateY(-6px); }
-/* Bouton « Plus de détails » ajouté par main.js : visible seulement sur mobile (voir max-width: 760px) */
-.site-toggle {
+/* Bouton « Plus de détails » ajouté par main.js (lab phare, projets) : visible seulement sur mobile
+   (voir max-width: 760px) */
+.card-toggle {
   display: none; align-items: center; justify-content: space-between; gap: 12px;
   width: 100%; min-height: 52px; padding: 0 24px;
   border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none;
   color: var(--accent); font: 600 14.5px/1.3 var(--font-body); text-align: left; cursor: pointer;
 }
-.site-toggle svg { flex: none; transition: transform .3s var(--ease-out); }
-.site-card.is-open .site-toggle svg { transform: rotate(180deg); }
-.site-toggle:focus-visible { outline-offset: -3px; border-radius: 0 0 var(--radius) var(--radius); }
+.card-toggle svg { flex: none; transition: transform .3s var(--ease-out); }
+.is-open > .card-toggle svg { transform: rotate(180deg); }
+.card-toggle:focus-visible { outline-offset: -3px; border-radius: 0 0 var(--radius) var(--radius); }
 
 /* ---------- Bande des labs qui défile seule ---------- */
 .lab-marquee {
@@ -1001,7 +1002,9 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .section-head { margin-bottom: 36px; }
   .featured, .card { --pad: 24px; }
   .card.site-card { --pad: 0px; } /* comme sur ordinateur : aperçu bord à bord, texte à 24 px du bord */
-  .skill { grid-template-columns: minmax(0, 1fr); }
+  .skill { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 0; }
+  .chips { gap: 6px; }
+  .chips li { padding: 4px 9px; font-size: 13.5px; }
 
 
   /* Schéma vertical */
@@ -1043,9 +1046,20 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .site-card.is-wide .site-body { padding: 20px 24px 24px; }
   .site-card.is-wide .site-gallery { padding: 18px 24px 0; }
   .proto-photo { left: 20px; top: 20px; width: 80%; }
-  /* Cartes de projets repliées (classe posée par main.js) : aperçu, titre, première ligne et actions ;
-     « Plus de détails » affiche le reste du texte puis les captures. Le contenu de .site-body est remis
-     à plat pour placer la galerie après le texte, avant les actions. */
+  /* Cartes repliées (classe posée par main.js), pour une page courte que les recruteurs parcourent vite.
+     Lab phare : titre, description et boutons ; « Plus de détails » affiche le schéma, les incidents,
+     les puces et les technologies (la séquence animée démarre à l'ouverture).
+     Projets : aperçu, titre et lien vers le site ; « Plus de détails » affiche le texte, les captures et
+     la mention du repo privé. Le contenu de .site-body est remis à plat pour placer la galerie après le
+     texte, avant les actions. */
+  .featured.is-collapsible > .card-toggle {
+    display: flex; width: calc(100% + 2 * var(--pad));
+    margin: 24px calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  }
+  .featured.is-collapsible:not(.is-open) > .flow,
+  .featured.is-collapsible:not(.is-open) > .bullets,
+  .featured.is-collapsible:not(.is-open) > .tags { display: none; }
+  .featured.is-open > .flow, .featured.is-open > .bullets, .featured.is-open > .tags { animation: rise .45s var(--ease-out) both; }
   .site-card.is-collapsible .site-visual { height: 200px; }
   .site-card.is-collapsible .site-body { display: contents; }
   .site-card.is-collapsible .site-body > * { margin-inline: 24px; }
@@ -1054,10 +1068,15 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .site-card.is-collapsible .site-body > .bullets { order: 3; }
   .site-card.is-collapsible .site-gallery { order: 4; }
   .site-card.is-collapsible .site-body > .card-foot { order: 5; margin-top: 0; padding-top: 20px; }
-  .site-card.is-collapsible .site-toggle { order: 6; display: flex; margin-top: 22px; }
-  .site-card.is-collapsible:not(.is-open) .bullets > li + li,
-  .site-card.is-collapsible:not(.is-open) .site-gallery { display: none; }
-  .site-card.is-open .bullets > li + li, .site-card.is-open .site-gallery { animation: rise .45s var(--ease-out) both; }
+  .site-card.is-collapsible .card-toggle { order: 6; display: flex; margin-top: 22px; }
+  .site-card.is-collapsible:not(.is-open) .bullets,
+  .site-card.is-collapsible:not(.is-open) .site-gallery,
+  .site-card.is-collapsible:not(.is-open) .private-note { display: none; }
+  /* Pied vide une fois la mention du repo privé masquée (règle à part : sans :has, seule elle saute) */
+  .site-card.is-collapsible:not(.is-open) .card-foot:has(> .private-note:only-child) { display: none; }
+  .site-card.is-open .bullets, .site-card.is-open .site-gallery, .site-card.is-open .private-note { animation: rise .45s var(--ease-out) both; }
+  /* Write-ups : titre et lien suffisent, le résumé est sur la page */
+  .writeup-card .card-desc { display: none; }
   .lab-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lab-facts > div { padding-bottom: 14px; }
   .shots { grid-template-columns: minmax(0, 1fr); }
@@ -1080,7 +1099,8 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .cert-body { display: contents; }
   .cert-body .meta { grid-column: 2; margin: 0 0 4px; padding: 14px 14px 0 0; }
   .cert-body h3 { grid-column: 2; padding-right: 14px; font-size: 16px; }
-  .cert-desc { grid-column: 2; margin: 6px 14px 14px 0; padding: 0; -webkit-line-clamp: 3; }
+  .cert-desc { display: none; } /* titre et organisme suffisent ; le certificat s'ouvre d'un geste */
+  .cert-body h3 { margin-bottom: 14px; }
   .cert-actions, .cert-modules { grid-column: 1 / -1; margin: 0; padding: 12px 14px 14px; border-top: 1px solid var(--line); }
   .cm-name { white-space: normal; }
   .cert-badge, .cert-badges { width: 36px; }
